@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>奇幻幾何包裝工坊｜陽光製圖桌藍圖版（國小五年級表面積）</title>
+  <!-- 思源黑體 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Three.js 3D 引擎 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* =========================================================================
+       方案二：陽光製圖桌：亮白藍線建築手稿 (Daylight Drafting Table)
+       5 色核心色票：
+       1. #F0F7FF (製圖冰晶白 - 抗反光作答區與卡片底色)
+       2. #1E3A8A (藍圖深靛藍 - 3D 藍圖畫布、工程圖框線、主文字色)
+       3. #2563EB (製圖墨水藍 - 展開圖網格線、主要按鈕、尺寸標註)
+       4. #F59E0B (工地琥珀橘 - 電鋸新切面高光、重點公式、星等徽章)
+       5. #DC2626 (紅筆批改紅 - 貼合遮蔽面、無蓋移除標記、迷思提示)
+       ========================================================================= */
+    :root {
+      --ice-white: #F0F7FF;
+      --blueprint-indigo: #1E3A8A;
+      --ink-blue: #2563EB;
+      --amber-orange: #F59E0B;
+      --amber-dark: #B45309;
+      --correction-red: #DC2626;
+      --card-surface: #FFFFFF;
+      --grid-line: rgba(37, 99, 235, 0.12);
+      --border-ink: #93C5FD;
+      --success-teal: #0D9488;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: #0F172A;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--blueprint-indigo);
+    }
+
+    /* 橫向 16:9 響應式製圖桌主舞台 */
+    #app-stage {
+      width: min(100vw, calc(100vh * (16 / 9)));
+      height: min(100vh, calc(100vw * (9 / 16)));
+      background-color: var(--ice-white);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      border-radius: 14px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      border: 4px solid var(--blueprint-indigo);
+    }
+
+    /* 頂部工程圖標題欄 HUD */
+    #top-hud {
+      height: 58px;
+      background: #FFFFFF;
+      border-bottom: 3px solid var(--blueprint-indigo);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--blueprint-indigo);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink-blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    .phase-pill {
+      background: var(--ice-white);
+      color: var(--blueprint-indigo);
+      border: 2px solid var(--ink-blue);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .student-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-blue);
+      background: #EFF6FF;
+      border: 1.5px dashed var(--ink-blue);
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* 進度條 */
+    .progress-wrap {
+      flex: 1;
+      max-width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blueprint-indigo);
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #DBEAFE;
+      border: 1.5px solid var(--blueprint-indigo);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ink-blue), #38BDF8);
+      transition: width 0.35s ease;
+    }
+
+    .stat-pill {
+      background: #FFFBEB;
+      border: 2px solid var(--amber-orange);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--amber-dark);
+      white-space: nowrap;
+    }
+
+    .combo-pill {
+      background: #FEF2F2;
+      border: 2px solid var(--correction-red);
+      color: var(--correction-red);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 13px;
+      display: none;
+    }
+
+    /* 所有互動按鈕至少 44x44px，採用工程製圖硬朗邊框風格 */
+    .btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--blueprint-indigo);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--ink-blue);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--blueprint-indigo);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blueprint-indigo);
+    }
+
+    .btn-accent {
+      background: var(--amber-orange);
+      color: #FFFFFF;
+      border-color: var(--amber-dark);
+      box-shadow: 0 3px 0 var(--amber-dark);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: #D97706;
+    }
+
+    .btn-success {
+      background: var(--blueprint-indigo);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #0F172A;
+    }
+
+    .btn-danger {
+      background: var(--correction-red);
+      color: #FFFFFF;
+      border-color: #991B1B;
+      box-shadow: 0 3px 0 #991B1B;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--blueprint-indigo);
+      border: 2px solid var(--ink-blue);
+      box-shadow: 0 2px 0 #BFDBFE;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #EFF6FF;
+    }
+
+    .btn-icon {
+      padding: 8px;
+      width: 44px;
+      height: 44px;
+    }
+
+    /* 主內容區 */
+    #main-content {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 16px 22px;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* 1. 開始畫面（製圖工作台） */
+    #screen-start {
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .start-hero {
+      flex: 1;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--blueprint-indigo);
+      line-height: 1.25;
+      letter-spacing: 1px;
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--ink-blue);
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 2px solid var(--blueprint-indigo);
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--blueprint-indigo);
+      background: #FFFFFF;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2.5px solid var(--blueprint-indigo);
+      box-shadow: 4px 4px 0 #BFDBFE;
+      text-align: left;
+    }
+
+    .start-card {
+      width: 390px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 24px;
+      border: 3px solid var(--blueprint-indigo);
+      box-shadow: 6px 6px 0 var(--ink-blue);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blueprint-indigo);
+    }
+
+    .form-input {
+      height: 48px;
+      border: 2px solid var(--ink-blue);
+      background: var(--ice-white);
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--blueprint-indigo);
+      outline: none;
+      user-select: text;
+    }
+
+    .form-input:focus {
+      background: #FFFFFF;
+      border-color: var(--blueprint-indigo);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    /* 2. 測驗畫面（前測 / 後測） */
+    #screen-quiz {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 860px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 22px 28px;
+      border: 3px solid var(--blueprint-indigo);
+      box-shadow: 6px 6px 0 #BFDBFE;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed var(--ink-blue);
+      padding-bottom: 10px;
+    }
+
+    .quiz-tag {
+      background: var(--blueprint-indigo);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+
+    .quiz-question {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.55;
+      color: var(--blueprint-indigo);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .option-btn {
+      min-height: 56px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--ink-blue);
+      background: var(--ice-white);
+      color: var(--blueprint-indigo);
+      font-size: 16px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.12s ease;
+    }
+
+    .option-btn:hover {
+      background: #DBEAFE;
+    }
+
+    .option-btn.selected {
+      border-color: var(--blueprint-indigo);
+      background: var(--ink-blue);
+      color: #FFFFFF;
+    }
+
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink-blue);
+      color: var(--blueprint-indigo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* 3. 3D 互動關卡畫面（左側深藍藍圖 CAD 畫布 + 右側冰晶白手稿區） */
+    #screen-game {
+      padding: 12px 16px;
+      gap: 14px;
+      flex-direction: row;
+    }
+
+    .viewport-panel {
+      flex: 1.35;
+      background-color: var(--blueprint-indigo);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+      border-radius: 14px;
+      border: 3px solid var(--blueprint-indigo);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 藍圖四角工程圖框標記 */
+    .viewport-panel::after {
+      content: "SCALE 1:1 // CAD-3D BLUEPRINT VIEW";
+      position: absolute;
+      top: 50px;
+      left: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
+    #three-container {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #three-container:active {
+      cursor: grabbing;
+    }
+
+    .viewport-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .viewport-hint-badge {
+      background: rgba(30, 58, 138, 0.9);
+      border: 1.5px solid #FFFFFF;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .viewport-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    /* ×2 浮動特效 */
+    #fx-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .fx-pop {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--amber-orange);
+      background: rgba(30, 58, 138, 0.92);
+      border: 2.5px solid #FFFFFF;
+      padding: 8px 20px;
+      border-radius: 12px;
+      animation: popUp 1.1s ease forwards;
+    }
+
+    @keyframes popUp {
+      0% { transform: scale(0.4) translateY(20px); opacity: 0; }
+      30% { transform: scale(1.12) translateY(0); opacity: 1; }
+      80% { transform: scale(1) translateY(-15px); opacity: 1; }
+      100% { transform: scale(0.9) translateY(-35px); opacity: 0; }
+    }
+
+    /* 右側任務操作面板（冰晶白抗反光製圖紙） */
+    .control-panel {
+      flex: 1;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 3px solid var(--blueprint-indigo);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    /* 建築小繪圖師・方塊比比對話框 */
+    .mascot-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--ice-white);
+      border: 2px solid var(--ink-blue);
+      border-radius: 12px;
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .mascot-box.error-mode {
+      background: #FEF2F2;
+      border-color: var(--correction-red);
+    }
+
+    .mascot-box.success-mode {
+      background: #FFFBEB;
+      border-color: var(--amber-orange);
+    }
+
+    .mascot-avatar {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+
+    .mascot-text {
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--blueprint-indigo);
+    }
+
+    .mascot-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-blue);
+      margin-bottom: 2px;
+    }
+
+    .task-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--ice-white);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 2px dashed var(--ink-blue);
+    }
+
+    .task-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--blueprint-indigo);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #BFDBFE;
+      padding-bottom: 6px;
+    }
+
+    .task-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--blueprint-indigo);
+      font-weight: 600;
+    }
+
+    /* 顏色選擇器（第 1 關） */
+    .color-palette {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .color-swatch {
+      min-width: 86px;
+      min-height: 48px;
+      border-radius: 10px;
+      border: 2.5px solid var(--blueprint-indigo);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(30, 58, 138, 0.35);
+    }
+
+    .color-swatch.active {
+      outline: 3px solid var(--amber-orange);
+      transform: scale(1.06);
+    }
+
+    /* 數字輸入與觸控數字鍵盤 */
+    .calc-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calc-display {
+      flex: 1;
+      height: 46px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--blueprint-indigo);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--blueprint-indigo);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .num-key {
+      min-height: 44px;
+      border-radius: 8px;
+      border: 2px solid var(--ink-blue);
+      background: #FFFFFF;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--blueprint-indigo);
+      cursor: pointer;
+    }
+
+    .num-key:active {
+      background: #DBEAFE;
+    }
+
+    .num-key.key-del {
+      background: #FEF2F2;
+      color: var(--correction-red);
+      border-color: var(--correction-red);
+    }
+
+    .num-key.key-ok {
+      background: var(--blueprint-indigo);
+      color: #FFFFFF;
+      border-color: var(--blueprint-indigo);
+    }
+
+    /* 4. 問卷畫面 */
+    #screen-survey {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .survey-box {
+      width: 100%;
+      max-width: 820px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 20px 26px;
+      border: 3px solid var(--blueprint-indigo);
+      box-shadow: 6px 6px 0 #BFDBFE;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .survey-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      background: var(--ice-white);
+      border-radius: 10px;
+      border: 1.5px solid var(--ink-blue);
+    }
+
+    .survey-q {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blueprint-indigo);
+      flex: 1;
+    }
+
+    .likert-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .likert-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px solid var(--ink-blue);
+      background: #FFFFFF;
+      color: var(--blueprint-indigo);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .likert-btn.selected {
+      background: var(--amber-orange);
+      color: #FFFFFF;
+      border-color: var(--amber-dark);
+    }
+
+    /* 5. 結算畫面 */
+    #screen-end {
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .end-top-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+
+    .summary-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 16px 20px;
+      border: 3px solid var(--blueprint-indigo);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stars-display {
+      font-size: 32px;
+      letter-spacing: 4px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--ice-white);
+      border: 2px solid var(--ink-blue);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--blueprint-indigo);
+    }
+
+    .metric-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .review-list {
+      background: var(--ice-white);
+      border-radius: 12px;
+      padding: 12px 16px;
+      border: 2px solid var(--ink-blue);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .review-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #FCA5A5;
+      border-left: 5px solid var(--correction-red);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--blueprint-indigo);
+    }
+
+    .sync-status {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--ice-white);
+      border: 1.5px solid var(--ink-blue);
+      color: var(--blueprint-indigo);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-stage">
+    <!-- 頂部工程圖標題欄 -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <div class="brand-badge">📐 幾何藍圖工坊</div>
+        <div id="hud-phase" class="phase-pill">學徒報到處</div>
+        <div id="hud-student" class="student-tag" style="display:none;"></div>
+      </div>
+
+      <div class="progress-wrap" id="hud-progress-wrap" style="visibility:hidden;">
+        <div class="progress-label">
+          <span id="hud-progress-text">製圖進度</span>
+          <span id="hud-progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="hud-combo" class="combo-pill">🔥 連擊 x2</div>
+        <div id="hud-score" class="stat-pill">⭐ 0 分</div>
+        <button id="btn-hint" class="btn btn-accent" style="display:none;" onclick="useHint()">💡 藍圖提示 (<span id="hint-count">3</span>)</button>
+        <button id="btn-audio" class="btn btn-outline btn-icon" onclick="toggleAudio()" title="切換音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- 主畫面容器 -->
+    <main id="main-content">
+      <!-- 1. 開始畫面 -->
+      <section id="screen-start" class="screen active">
+        <div class="start-hero">
+          <!-- 主角外型：建築小繪圖師・方塊比比（白色烤漆立方體機身＋藍色比例尺線＋深藍工程鴨舌帽與護目鏡＋木工圍裙三角板） -->
+          <svg width="136" height="136" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 白色烤漆立方體機身 -->
+            <rect x="26" y="36" width="98" height="82" rx="14" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="4.5"/>
+            <!-- 機身表面藍色建築比例尺刻度線 -->
+            <line x1="34" y1="46" x2="116" y2="46" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="34" y1="46" x2="34" y2="110" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
+            <!-- 深藍色工程鴨舌帽與護目鏡 -->
+            <path d="M32 36 C32 16, 118 16, 118 36 Z" fill="#1E3A8A"/>
+            <rect x="24" y="32" width="112" height="9" rx="4.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5"/>
+            <rect x="38" y="21" width="32" height="14" rx="5" fill="#F0F7FF" stroke="#F59E0B" stroke-width="3"/>
+            <rect x="80" y="21" width="32" height="14" rx="5" fill="#F0F7FF" stroke="#F59E0B" stroke-width="3"/>
+            <!-- 螢幕臉部 -->
+            <rect x="42" y="52" width="66" height="26" rx="7" fill="#1E3A8A"/>
+            <circle cx="58" cy="65" r="5" fill="#38BDF8"/>
+            <circle cx="92" cy="65" r="5" fill="#38BDF8"/>
+            <path d="M64 71 Q75 77 86 71" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <!-- 琥珀橘木工圍裙 -->
+            <path d="M40 83 L110 83 L104 118 L46 118 Z" fill="#F59E0B" stroke="#1E3A8A" stroke-width="3"/>
+            <!-- 口袋裡的三角板與藍圖鉛筆 -->
+            <polygon points="56,105 76,105 56,88" fill="#F0F7FF" stroke="#1E3A8A" stroke-width="2"/>
+            <rect x="84" y="87" width="7" height="19" rx="2" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.5"/>
+          </svg>
+          <div class="hero-subtitle">國小五年級數學（下）｜第 7 單元 表面積</div>
+          <h1 class="hero-title">奇幻幾何包裝工坊</h1>
+          <div class="hero-desc">
+            嗨！我是建築小繪圖師<strong>「方塊比比」</strong>！歡迎來到<strong>陽光製圖桌</strong>！<br/>
+            今天我們要用藍圖展開圖、3D 旋轉透視、電鋸切割與磁力積木，和課本裡的奇奇、妮妮、妙妙、豆豆一起破解<strong>正方體與長方體表面積</strong>的所有秘密！
+          </div>
+        </div>
+
+        <div class="start-card">
+          <div style="font-size:18px;font-weight:900;color:var(--blueprint-indigo);">📋 小小繪圖師報到處</div>
+          <div class="form-group">
+            <label for="input-seat">請輸入座號（例如：05 或 12）</label>
+            <input id="input-seat" class="form-input" type="text" maxlength="10" placeholder="請輸入座號..." />
+          </div>
+          <div class="form-group">
+            <label for="input-group">請輸入班級或組別（例如：501 第3組）</label>
+            <input id="input-group" class="form-input" type="text" maxlength="20" placeholder="請輸入班級／組別..." />
+          </div>
+          <button class="btn btn-primary" style="height:54px;font-size:18px;" onclick="startGameFlow()">
+            🚀 開始挑戰（先完成 10 題前測）
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. 前測 / 後測畫面 -->
+      <section id="screen-quiz" class="screen">
+        <div class="quiz-container">
+          <div class="quiz-header">
+            <span id="quiz-phase-badge" class="quiz-tag">前測評估</span>
+            <span id="quiz-counter" style="font-weight:800;color:var(--ink-blue);">第 1 / 10 題</span>
+          </div>
+          <div id="quiz-question-text" class="quiz-question">題目載入中...</div>
+          <div id="quiz-options-grid" class="quiz-options"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button id="btn-quiz-next" class="btn btn-primary" style="min-width:150px;" disabled onclick="submitQuizAnswer()">
+              下一題 ➡️
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 3D 互動關卡畫面（第 1～5 關） -->
+      <section id="screen-game" class="screen">
+        <!-- 左側深藍藍圖 3D CAD 互動視窗 -->
+        <div class="viewport-panel">
+          <div class="viewport-top-bar">
+            <div id="viewport-instruction" class="viewport-hint-badge">👆 拖曳可 360° 旋轉藍圖模型，點擊面可互動</div>
+            <button class="btn btn-outline" style="pointer-events:auto;padding:4px 10px;font-size:13px;" onclick="resetCameraView()">🔄 重置視角</button>
+          </div>
+          <div id="three-container"></div>
+          <div id="fx-overlay"></div>
+          <div id="viewport-actions" class="viewport-controls"></div>
+        </div>
+
+        <!-- 右側冰晶白製圖手稿與任務面板 -->
+        <div class="control-panel">
+          <div id="mascot-box" class="mascot-box">
+            <div class="mascot-avatar">
+              <svg width="54" height="54" viewBox="0 0 150 150" fill="none">
+                <rect x="24" y="34" width="102" height="86" rx="16" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="5"/>
+                <path d="M30 34 C30 14, 120 14, 120 34 Z" fill="#1E3A8A"/>
+                <rect x="20" y="30" width="110" height="9" rx="4.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5"/>
+                <rect x="38" y="19" width="32" height="14" rx="5" fill="#F0F7FF" stroke="#F59E0B" stroke-width="3"/>
+                <rect x="80" y="19" width="32" height="14" rx="5" fill="#F0F7FF" stroke="#F59E0B" stroke-width="3"/>
+                <rect x="40" y="50" width="70" height="28" rx="8" fill="#1E3A8A"/>
+                <circle cx="58" cy="64" r="5.5" fill="#38BDF8"/>
+                <circle cx="92" cy="64" r="5.5" fill="#38BDF8"/>
+                <path d="M62 71 Q75 78 88 71" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M38 84 L112 84 L106 118 L44 118 Z" fill="#F59E0B" stroke="#1E3A8A" stroke-width="3"/>
+                <polygon points="56,108 76,108 56,91" fill="#F0F7FF" stroke="#1E3A8A" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="mascot-name">📐 建築小繪圖師・方塊比比</div>
+              <div id="mascot-dialogue" class="mascot-text">準備好開始繪製表面積藍圖了嗎？</div>
+            </div>
+          </div>
+
+          <div id="task-container" class="task-card"></div>
+        </div>
+      </section>
+
+      <!-- 4. 學習回饋問卷畫面 -->
+      <section id="screen-survey" class="screen">
+        <div class="survey-box">
+          <div style="font-size:20px;font-weight:900;color:var(--blueprint-indigo);">📝 繪圖師學習心得小問卷（1 = 非常不同意，5 = 非常同意）</div>
+          <div id="survey-items"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button id="btn-survey-submit" class="btn btn-success" style="min-width:180px;" onclick="finishAllAndShowSummary()">
+              🎉 完成並查看成績結算
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 結算畫面 -->
+      <section id="screen-end" class="screen">
+        <div class="end-top-grid">
+          <div class="summary-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--ink-blue);">奇幻幾何包裝工坊・繪圖師結業證書</div>
+                <div style="font-size:22px;font-weight:900;color:var(--blueprint-indigo);" id="end-student-title">座號：--</div>
+              </div>
+              <div id="end-stars" class="stars-display">⭐⭐⭐</div>
+            </div>
+            <div class="metrics-row">
+              <div class="metric-box">
+                <div id="end-pre-score" class="metric-val">0</div>
+                <div class="metric-lbl">前測分數</div>
+              </div>
+              <div class="metric-box">
+                <div id="end-post-score" class="metric-val">0</div>
+                <div class="metric-lbl">後測分數</div>
+              </div>
+              <div class="metric-box">
+                <div id="end-game-score" class="metric-val">0</div>
+                <div class="metric-lbl">闖關總分</div>
+              </div>
+              <div class="metric-box">
+                <div id="end-gain" class="metric-val">+0 分</div>
+                <div class="metric-lbl">進步幅度</div>
+              </div>
+            </div>
+            <div id="end-advice" style="font-size:13px;line-height:1.55;background:var(--ice-white);padding:10px;border-radius:10px;border:1.5px solid var(--ink-blue);font-weight:700;"></div>
+          </div>
+
+          <div class="summary-card">
+            <div style="font-size:16px;font-weight:900;color:var(--blueprint-indigo);">📊 學習資料匯出與雲端紀錄</div>
+            <div id="gas-sync-status" class="sync-status">⏳ 正在傳送成績至老師的 Google 試算表...</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-primary" onclick="downloadStudentSummaryCSV()">📥 下載學生總表 CSV</button>
+              <button class="btn btn-outline" onclick="downloadDetailedLogsCSV()">📋 下載逐題明細 CSV</button>
+              <button class="btn btn-accent" onclick="postToGoogleAppsScript()">☁️ 重新傳送雲端</button>
+              <button class="btn btn-outline" onclick="location.reload()">🔄 再玩一次</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-card" style="flex:1;min-height:0;">
+          <div style="font-size:16px;font-weight:900;color:var(--correction-red);">📕 紅筆批改錯題本（檢視迷思與解析）</div>
+          <div id="wrong-review-list" class="review-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 【教師設定區】Google Apps Script 網址與課本同步題庫 JSON（可直接修改）
+     *************************************************************************/
+    const GAME_CONFIG = {
+      // 請將下方網址替換為您部署完成的 Google Apps Script Web App 網址
+      GAS_URL: "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec",
+      MAX_HINTS: 3
+    };
+
+    const QUESTION_BANK = {
+      // 前測（10 題：緊扣國小數學 5 下第 7 單元課本例題與練習百分百）
+      preTest: [
+        {
+          id: "pre_1",
+          goal: "目標1_表面積意義與計算",
+          type: "tf",
+          q: "【是非題】奇奇把正方體紙盒沿著邊剪開，展開圖是由 6 個全等的正方形面組合而成的。",
+          options: ["⭕ 正確", "❌ 錯誤"],
+          answer: 0,
+          misconMap: { 1: "cube_face_miscon" },
+          explain: "正確！正方體有 6 個大小完全相同的正方形面，6 個面的面積總和就是表面積。"
+        },
+        {
+          id: "pre_2",
+          goal: "目標1_表面積意義與計算",
+          type: "tf",
+          q: "【是非題】每邊長 5 公分的正方體，它的表面積可以列式成「5 × 5 × 5」。",
+          options: ["⭕ 正確", "❌ 錯誤"],
+          answer: 1,
+          misconMap: { 0: "volume_confusion" },
+          explain: "錯誤！「5 × 5 × 5」算出來的是正方體體積（125 立方公分）；正方體有 6 個面，表面積應列式成「5 × 5 × 6 = 150 平方公分」。"
+        },
+        {
+          id: "pre_3",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "有一個正方體盒子，它的每個面的面積都是 100 平方公分，這個正方體盒子的表面積是幾平方公分？",
+          options: ["600 平方公分", "1000 平方公分", "400 平方公分", "100 平方公分"],
+          answer: 0,
+          misconMap: { 1: "volume_confusion", 2: "face_count_miscon", 3: "single_face_only" },
+          explain: "正方體有 6 個全等的面，已知 1 個面是 100 平方公分，表面積 = 100 × 6 = 600 平方公分。"
+        },
+        {
+          id: "pre_4",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "豆豆在長 6 公分、寬 5 公分、高 3 公分的長方體相對的面貼上相同顏色的色紙，這個長方體的表面積是多少平方公分？",
+          options: ["90 平方公分", "63 平方公分", "126 平方公分", "30 平方公分"],
+          answer: 2,
+          misconMap: { 0: "volume_confusion", 1: "forgot_times_2", 3: "single_face_only" },
+          explain: "表面積 = (6×5 + 5×3 + 6×3) × 2 = (30 + 15 + 18) × 2 = 63 × 2 = 126 平方公分（90 是體積喔！）。"
+        },
+        {
+          id: "pre_5",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "宇翔計算長 6 公分、寬 4 公分、高 3 公分的長方體表面積時，列式成「6×4 + 4×3 + 6×3 = 54」。請問他還需要哪一個步驟才能算出正確答案？",
+          options: ["再乘以 2（得到 108 平方公分）", "再乘以 3（得到 162 平方公分）", "再除以 2（得到 27 平方公分）", "不用改，54 平方公分就是答案"],
+          answer: 0,
+          misconMap: { 1: "calc_error", 2: "calc_error", 3: "forgot_times_2" },
+          explain: "宇翔只算了上、右、前 3 個面的面積和（54），長方體有 3 組相等的相對面，必須再「× 2」才是 6 個面的表面積（108 平方公分）。"
+        },
+        {
+          id: "pre_6",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "詠安有一個長和寬都是 5 公分、高是 8 公分的長方體紙箱，他要將紙箱「全部的表面」塗色，塗色面積至少有多少平方公分？",
+          options: ["200 平方公分", "210 平方公分", "185 平方公分", "105 平方公分"],
+          answer: 1,
+          misconMap: { 0: "volume_confusion", 2: "included_lid", 3: "forgot_times_2" },
+          explain: "上、下 2 個正方形面積 = 5×5×2 = 50；側面 4 個相同長方形面積 = 5×8×4 = 160；總表面積 = 50 + 160 = 210 平方公分。"
+        },
+        {
+          id: "pre_7",
+          goal: "目標3_缺面生活應用",
+          type: "mc",
+          q: "有一個長方體餅乾盒，它的長和寬都是 10 公分、高是 12 公分。如果要圍著它貼滿一圈商標紙（上、下面不貼），這張商標紙的面積至少是多少平方公分？",
+          options: ["680 平方公分", "480 平方公分", "1200 平方公分", "240 平方公分"],
+          answer: 1,
+          misconMap: { 0: "included_lid", 2: "volume_confusion", 3: "forgot_times_2" },
+          explain: "上、下面不貼，只需要計算側面 4 個相同的長方形：10 × 12 × 4 = 480 平方公分。"
+        },
+        {
+          id: "pre_8",
+          goal: "目標2_切割與拼合變化",
+          type: "mc",
+          q: "妙妙把一個長 10 公分、寬 8 公分、高 3 公分的長方體木塊，從中間橫切鋸一刀分成兩塊相同的長方體（多出 2 個長 10 公分、寬 8 公分的面），表面積比原來增加多少平方公分？",
+          options: ["80 平方公分", "0 平方公分", "160 平方公分", "240 平方公分"],
+          answer: 2,
+          misconMap: { 0: "single_face_only", 1: "area_unchanged", 3: "volume_confusion" },
+          explain: "鋸開一刀會多出上下 2 個 10×8 公分的長方形切面，因此增加 10 × 8 × 2 = 160 平方公分。"
+        },
+        {
+          id: "pre_9",
+          goal: "目標2_切割與拼合變化",
+          type: "mc",
+          q: "品睿有 2 塊長 4 公分、寬 2 公分、高 1 公分的長方體積木，他把 2 塊積木排在一起時，表面積會有什麼變化？",
+          options: ["接排的地方有 2 個面貼合在一起，總表面積會變小", "總表面積和原本 2 塊分開時一樣大", "接排的地方多出 2 個面，總表面積會變大", "體積變大，所以表面積也變大"],
+          answer: 0,
+          misconMap: { 1: "area_unchanged", 2: "cut_combine_reverse", 3: "volume_confusion" },
+          explain: "把 2 塊積木排在一起時，接排的地方有 2 個面貼合被遮住，所以總表面積會比原本 2 塊分開時小。"
+        },
+        {
+          id: "pre_10",
+          goal: "目標2_切割與拼合變化",
+          type: "mc",
+          q: "奇奇用 6 個邊長 2 公分的正方體積木，排成一排長方體（共有 5 處接縫），表面積比原本 6 個正方體分開時減少了多少平方公分？",
+          options: ["20 平方公分", "40 平方公分", "48 平方公分", "0 平方公分"],
+          answer: 1,
+          misconMap: { 0: "single_face_only", 2: "volume_confusion", 3: "area_unchanged" },
+          explain: "每處接縫遮住 2 個面（2×2×2 = 8 平方公分），5 處接縫共減少 8 × 5 = 40 平方公分。"
+        }
+      ],
+
+      // 後測（10 題：對應課本「做做看」、「類似題」與「練習百分百」平行題）
+      postTest: [
+        {
+          id: "post_1",
+          goal: "目標1_表面積意義與計算",
+          type: "tf",
+          q: "【是非題】有一個長方體，它的長、寬、高都不一樣長，這個長方體的 6 個面中，有 3 組不同的長方形（相對的面全等）。",
+          options: ["⭕ 正確", "❌ 錯誤"],
+          answer: 0,
+          misconMap: { 1: "opposite_unequal_miscon" },
+          explain: "正確！長、寬、高都不同的長方體，有上下面、左右面、前後面共 3 組全等的長方形。"
+        },
+        {
+          id: "post_2",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "有一個正方體禮盒，每邊長 9 公分，它的表面積是多少平方公分？",
+          options: ["729 平方公分", "486 平方公分", "81 平方公分", "324 平方公分"],
+          answer: 1,
+          misconMap: { 0: "volume_confusion", 2: "single_face_only", 3: "face_count_miscon" },
+          explain: "正方體表面積 = 邊長 × 邊長 × 6 = 9 × 9 × 6 = 486 平方公分（729 是體積 9×9×9）。"
+        },
+        {
+          id: "post_3",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "有一個正方體積木，它的每個面的面積都是 81 平方公分，這個正方體的表面積是幾平方公分？",
+          options: ["486 平方公分", "729 平方公分", "81 平方公分", "324 平方公分"],
+          answer: 0,
+          misconMap: { 1: "volume_confusion", 2: "single_face_only", 3: "face_count_miscon" },
+          explain: "已知 1 個正方形面的面積是 81 平方公分，6 個面的總和 = 81 × 6 = 486 平方公分。"
+        },
+        {
+          id: "post_4",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "一個長 7 公分、寬 4 公分、高 1 公分的長方體，它的表面積是多少平方公分？",
+          options: ["28 平方公分", "39 平方公分", "78 平方公分", "56 平方公分"],
+          answer: 2,
+          misconMap: { 0: "volume_confusion", 1: "forgot_times_2", 3: "calc_error" },
+          explain: "表面積 = (7×4 + 4×1 + 7×1) × 2 = (28 + 4 + 7) × 2 = 39 × 2 = 78 平方公分。"
+        },
+        {
+          id: "post_5",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "一個長 4 公分、寬 3 公分、高 7 公分的長方體紙盒，它的表面積是多少平方公分？",
+          options: ["84 平方公分", "61 平方公分", "122 平方公分", "98 平方公分"],
+          answer: 2,
+          misconMap: { 0: "volume_confusion", 1: "forgot_times_2", 3: "calc_error" },
+          explain: "表面積 = (4×3 + 3×7 + 4×7) × 2 = (12 + 21 + 28) × 2 = 61 × 2 = 122 平方公分。"
+        },
+        {
+          id: "post_6",
+          goal: "目標1_表面積意義與計算",
+          type: "mc",
+          q: "一個長和寬都是 6 公分、高是 10 公分的長方體，上、下是 2 個正方形，側面是 4 個相同的長方形，它的表面積是幾平方公分？",
+          options: ["360 平方公分", "312 平方公分", "240 平方公分", "156 平方公分"],
+          answer: 1,
+          misconMap: { 0: "volume_confusion", 2: "missing_bottom", 3: "forgot_times_2" },
+          explain: "上、下 2 個正方形 = 6×6×2 = 72；側面 4 個長方形 = 6×10×4 = 240；72 + 240 = 312 平方公分。"
+        },
+        {
+          id: "post_7",
+          goal: "目標3_缺面生活應用",
+          type: "mc",
+          q: "一個長和寬都是 8 公分、高是 15 公分的長方體茶葉罐，如果要圍著側面貼滿一圈包裝紙（上、下面不貼），這張包裝紙的面積是多少平方公分？",
+          options: ["608 平方公分", "480 平方公分", "960 平方公分", "240 平方公分"],
+          answer: 1,
+          misconMap: { 0: "included_lid", 2: "volume_confusion", 3: "forgot_times_2" },
+          explain: "上、下面不貼，只算側面 4 個長方形：8 × 15 × 4 = 480 平方公分。"
+        },
+        {
+          id: "post_8",
+          goal: "目標2_切割與拼合變化",
+          type: "mc",
+          q: "把一個長 10 公分、寬 8 公分、高 6 公分的長方體從中間鋸一刀，分成兩塊相同的長方體（切面為長 10 公分、寬 6 公分的長方形），鋸開後的表面積會增加或減少多少平方公分？",
+          options: ["增加 60 平方公分", "增加 120 平方公分", "減少 120 平方公分", "不變"],
+          answer: 1,
+          misconMap: { 0: "single_face_only", 2: "cut_combine_reverse", 3: "area_unchanged" },
+          explain: "鋸開會多出 2 個長 10 公分、寬 6 公分的長方形面，所以增加 10 × 6 × 2 = 120 平方公分。"
+        },
+        {
+          id: "post_9",
+          goal: "目標2_切割與拼合變化",
+          type: "mc",
+          q: "品睿把 2 塊長 4 公分、寬 2 公分、高 1 公分的長方體積木，把最大的「4×2 公分」面上下疊在一起，總表面積比原本 2 塊分開時減少了多少平方公分？",
+          options: ["8 平方公分", "16 平方公分", "4 平方公分", "0 平方公分"],
+          answer: 1,
+          misconMap: { 0: "single_face_only", 2: "calc_error", 3: "area_unchanged" },
+          explain: "把 4×2 公分的面上下疊在一起，會遮住 2 個 4×2 公分的面，因此減少 4 × 2 × 2 = 16 平方公分。"
+        },
+        {
+          id: "post_10",
+          goal: "目標2_切割與拼合變化",
+          type: "mc",
+          q: "用 10 個邊長 1 公分的正方體積木，排成長 5 公分、寬 2 公分、高 1 公分的長方體，這個新長方體的表面積是幾平方公分？",
+          options: ["60 平方公分", "34 平方公分", "17 平方公分", "10 平方公分"],
+          answer: 1,
+          misconMap: { 0: "uncombined_total", 2: "forgot_times_2", 3: "volume_confusion" },
+          explain: "新長方體的長 5、寬 2、高 1 公分，表面積 = (5×2 + 2×1 + 5×1) × 2 = (10 + 2 + 5) × 2 = 34 平方公分。"
+        }
+      ],
+
+      // 5 大互動關卡參數設定（課本 p.98–103 同步設計）
+      levels: {
+        level1: {
+          L: 6, W: 5, H: 3,
+          colors: [
+            { name: "製圖墨藍", hex: "#2563EB" },
+            { name: "工地琥珀", hex: "#F59E0B" },
+            { name: "青綠標記", hex: "#0D9488" }
+          ]
+        },
+        level2: {
+          L: 6, W: 4, H: 3
+        },
+        level3: [
+          { type: "square_prism", L: 6, W: 6, H: 10, ans: 312 },
+          { type: "cube_face_area", faceArea: 100, ans: 600 }
+        ],
+        level4: [
+          {
+            title: "無蓋玻璃水族箱",
+            desc: "製作無蓋水族箱（沒有頂面），需要幾平方公分的玻璃？",
+            L: 10, W: 8, H: 5,
+            lidsToRemove: ["top"],
+            remainCount: 5,
+            ans: 260,
+            sixFace: 340,
+            vol: 400
+          },
+          {
+            title: "餅乾盒圍一圈商標紙",
+            desc: "課本 p.101 題型：圍著餅乾盒貼滿一圈商標紙（上、下面不貼），商標紙面積是多少？",
+            L: 10, W: 10, H: 12,
+            lidsToRemove: ["top", "bottom"],
+            remainCount: 4,
+            ans: 480,
+            sixFace: 680,
+            vol: 1200
+          }
+        ],
+        level5A: {
+          L: 10, W: 8, H: 3,
+          cuts: {
+            A: { name: "切法甲（直切左右分開）", cutW: 8, cutH: 3, addedArea: 48, singleArea: 24, axis: "x" },
+            B: { name: "切法乙（橫切上下分開）", cutW: 10, cutH: 8, addedArea: 160, singleArea: 80, axis: "y" }
+          }
+        },
+        level5B: {
+          task1: { L: 4, W: 2, H: 1, hiddenFaces: 2, reducedArea: 4 },
+          task2: { side: 2, count: 6, hiddenFaces: 10, reducedArea: 40 }
+        }
+      },
+
+      survey: [
+        "1. 用 3D 旋轉和「攤開展開圖」的功能，能幫我看懂長方體相對的兩個面。",
+        "2. 「妙妙電鋸切割」與「X 光透視鏡」讓我更清楚表面積為什麼會增加或減少。",
+        "3. 答錯時「方塊比比」的提示，能幫我發現自己哪裡算錯（例如忘記乘以 2）。",
+        "4. 我喜歡這個藍圖製圖風格的介面與點擊拖曳操作方式。",
+        "5. 玩完這個遊戲後，我對計算正方體與長方體表面積更有信心了。"
+      ]
+    };
+
+    /*************************************************************************
+     * 全域狀態與研究紀錄資料結構 (ECD Evidence-Centered Design)
+     *************************************************************************/
+    const state = {
+      seat: "",
+      group: "",
+      startTime: 0,
+      phaseStartTime: 0,
+      itemStartTime: 0,
+      score: 0,
+      combo: 0,
+      hintsLeft: GAME_CONFIG.MAX_HINTS,
+      hintsUsed: 0,
+      attemptsTotal: 0,
+      audioEnabled: true,
+
+      currentPhase: "start",
+      quizIndex: 0,
+      selectedOption: null,
+      preScore: 0,
+      postScore: 0,
+      preAnswers: [],
+      postAnswers: [],
+
+      levelTimes: { "g-1": 0, "g-2": 0, "g-3": 0, "g-4": 0, "g-5": 0 },
+      itemLogs: [],
+      wrongBook: [],
+      surveyScores: [5, 5, 5, 5, 5],
+      inputBuffer: ""
+    };
+
+    /*************************************************************************
+     * Web Audio API 音效合成器
+     *************************************************************************/
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume();
+      },
+      play(type) {
+        if (!state.audioEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.28);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === "saw") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.linearRampToValueAtTime(340, now + 0.25);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.55);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        } else if (type === "xray") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.25);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      }
+    };
+
+    function toggleAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      document.getElementById("btn-audio").textContent = state.audioEnabled ? "🔊" : "🔇";
+    }
+
+    /*************************************************************************
+     * 畫面切換與 HUD 更新
+     *************************************************************************/
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+    }
+
+    function updateHUD(phaseTitle, progressPct, showHint = false) {
+      document.getElementById("hud-phase").textContent = phaseTitle;
+      document.getElementById("hud-score").textContent = `⭐ ${state.score} 分`;
+      const comboEl = document.getElementById("hud-combo");
+      if (state.combo >= 2) {
+        comboEl.style.display = "inline-flex";
+        comboEl.textContent = `🔥 連擊 x${state.combo}`;
+      } else {
+        comboEl.style.display = "none";
+      }
+
+      const pWrap = document.getElementById("hud-progress-wrap");
+      if (progressPct !== null) {
+        pWrap.style.visibility = "visible";
+        document.getElementById("hud-progress-pct").textContent = `${Math.round(progressPct)}%`;
+        document.getElementById("hud-progress-fill").style.width = `${progressPct}%`;
+      } else {
+        pWrap.style.visibility = "hidden";
+      }
+
+      const hintBtn = document.getElementById("btn-hint");
+      hintBtn.style.display = showHint ? "inline-flex" : "none";
+      document.getElementById("hint-count").textContent = state.hintsLeft;
+    }
+
+    function setMascotDialogue(text, mode = "normal") {
+      const box = document.getElementById("mascot-box");
+      box.className = "mascot-box";
+      if (mode === "error") box.classList.add("error-mode");
+      if (mode === "success") box.classList.add("success-mode");
+      document.getElementById("mascot-dialogue").innerHTML = text;
+    }
+
+    function triggerPopFX(text) {
+      const overlay = document.getElementById("fx-overlay");
+      overlay.innerHTML = `<div class="fx-pop">${text}</div>`;
+      setTimeout(() => { overlay.innerHTML = ""; }, 1150);
+    }
+
+    function addScore(basePoints) {
+      state.combo += 1;
+      const bonus = state.combo >= 2 ? (state.combo - 1) * 10 : 0;
+      state.score += basePoints + bonus;
+      updateHUD(document.getElementById("hud-phase").textContent, parseFloat(document.getElementById("hud-progress-pct").textContent), true);
+    }
+
+    function logAttempt({ phase, item, topic, choice, correct, ms, miscon }) {
+      state.itemLogs.push({
+        seat: state.seat,
+        phase,
+        item,
+        topic,
+        choice: String(choice),
+        correct: correct ? 1 : 0,
+        ms: Math.round(ms),
+        miscon: miscon || "none"
+      });
+    }
+
+    /*************************************************************************
+     * 流程 1：開始報到 -> 前測
+     *************************************************************************/
+    function startGameFlow() {
+      const seatInput = document.getElementById("input-seat").value.trim();
+      const groupInput = document.getElementById("input-group").value.trim();
+      if (!seatInput) {
+        alert("請先輸入你的「座號」再開始喔！");
+        return;
+      }
+      AudioEngine.play("click");
+      state.seat = seatInput;
+      state.group = groupInput || "未填寫組別";
+      state.startTime = performance.now();
+
+      const tag = document.getElementById("hud-student");
+      tag.style.display = "inline-block";
+      tag.textContent = `座號 ${state.seat}（${state.group}）`;
+
+      startQuizPhase("pre");
+    }
+
+    function startQuizPhase(phase) {
+      state.currentPhase = phase;
+      state.quizIndex = 0;
+      state.selectedOption = null;
+      showScreen("screen-quiz");
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const list = state.currentPhase === "pre" ? QUESTION_BANK.preTest : QUESTION_BANK.postTest;
+      const qObj = list[state.quizIndex];
+      state.selectedOption = null;
+      state.itemStartTime = performance.now();
+
+      const isPre = state.currentPhase === "pre";
+      updateHUD(isPre ? "前測評估（10 題）" : "後測評估（10 題）", (state.quizIndex / list.length) * 100, false);
+      document.getElementById("quiz-phase-badge").textContent = isPre ? "📝 繪圖師入學前測" : "🎓 繪圖師出師後測";
+      document.getElementById("quiz-counter").textContent = `第 ${state.quizIndex + 1} / ${list.length} 題`;
+      document.getElementById("quiz-question-text").textContent = qObj.q;
+
+      const grid = document.getElementById("quiz-options-grid");
+      grid.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      qObj.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+        btn.onclick = () => {
+          AudioEngine.play("click");
+          state.selectedOption = idx;
+          document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          document.getElementById("btn-quiz-next").disabled = false;
+        };
+        grid.appendChild(btn);
+      });
+
+      const nextBtn = document.getElementById("btn-quiz-next");
+      nextBtn.disabled = true;
+      nextBtn.textContent = state.quizIndex === list.length - 1 ? "完成測驗 ✔️" : "下一題 ➡️";
+    }
+
+    function submitQuizAnswer() {
+      if (state.selectedOption === null) return;
+      AudioEngine.play("click");
+      const list = state.currentPhase === "pre" ? QUESTION_BANK.preTest : QUESTION_BANK.postTest;
+      const qObj = list[state.quizIndex];
+      const elapsed = performance.now() - state.itemStartTime;
+      const isCorrect = state.selectedOption === qObj.answer;
+      const miscon = isCorrect ? "none" : (qObj.misconMap[state.selectedOption] || "calc_error");
+
+      logAttempt({
+        phase: state.currentPhase,
+        item: qObj.id,
+        topic: qObj.goal,
+        choice: qObj.options[state.selectedOption],
+        correct: isCorrect,
+        ms: elapsed,
+        miscon
+      });
+
+      if (state.currentPhase === "pre") {
+        state.preAnswers.push(isCorrect ? 1 : 0);
+        if (isCorrect) state.preScore += 10;
+      } else {
+        state.postAnswers.push(isCorrect ? 1 : 0);
+        if (isCorrect) state.postScore += 10;
+      }
+
+      if (!isCorrect) {
+        state.wrongBook.push({
+          phaseLabel: state.currentPhase === "pre" ? "前測" : "後測",
+          question: qObj.q,
+          userChoice: qObj.options[state.selectedOption],
+          correctChoice: qObj.options[qObj.answer],
+          misconLabel: translateMiscon(miscon),
+          explain: qObj.explain
+        });
+      }
+
+      state.quizIndex++;
+      if (state.quizIndex < list.length) {
+        renderQuizQuestion();
+      } else {
+        if (state.currentPhase === "pre") {
+          initThreeJS();
+          startLevel(1);
+        } else {
+          startSurveyPhase();
+        }
+      }
+    }
+
+    function translateMiscon(code) {
+      const map = {
+        volume_confusion: "迷思：誤把「體積（長×寬×高）」當成表面積",
+        forgot_times_2: "迷思：只算看得到的 3 個面，忘記「× 2」",
+        single_face_only: "迷思：只算了 1 個面（切面或貼合面忘記 × 2）",
+        included_lid: "迷思：缺面容器多算了不需貼紙的頂面或底面",
+        missing_bottom: "迷思：漏算了上下正方形底面",
+        area_unchanged: "迷思：誤以為切割或拼合後表面積不變",
+        cut_combine_reverse: "迷思：混淆切割（變大）與拼合（變小）的表面積變化",
+        uncombined_total: "迷思：未扣除拼合後互相遮住的貼合面",
+        net_adjacent_miscon: "迷思：展開圖相對面位置判斷錯誤",
+        calc_error: "計算或審題疏忽"
+      };
+      return map[code] || "計算或審題誤差";
+    }
+
+    /*************************************************************************
+     * Three.js 3D 場景初始化（機械藍圖 white lines on blue CAD 風格）
+     *************************************************************************/
+    let scene, camera, renderer, rootGroup;
+    let clickableMeshes = [];
+    let animCallback = null;
+    let pointerState = { down: false, moved: false, x: 0, y: 0 };
+
+    function initThreeJS() {
+      if (renderer) return;
+      const container = document.getElementById("three-container");
+      scene = new THREE.Scene();
+
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 420;
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(0, 4.5, 11.5);
+      camera.lookAt(0, 0, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.35);
+      dirLight.position.set(6, 12, 8);
+      scene.add(dirLight);
+
+      rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      const dom = renderer.domElement;
+      dom.addEventListener("pointerdown", e => {
+        pointerState.down = true;
+        pointerState.moved = false;
+        pointerState.x = e.clientX;
+        pointerState.y = e.clientY;
+      });
+
+      dom.addEventListener("pointermove", e => {
+        if (!pointerState.down) return;
+        const dx = e.clientX - pointerState.x;
+        const dy = e.clientY - pointerState.y;
+        if (Math.hypot(dx, dy) > 5) pointerState.moved = true;
+        if (pointerState.moved) {
+          rootGroup.rotation.y += dx * 0.011;
+          rootGroup.rotation.x = Math.max(-1.2, Math.min(1.2, rootGroup.rotation.x + dy * 0.011));
+          pointerState.x = e.clientX;
+          pointerState.y = e.clientY;
+        }
+      });
+
+      dom.addEventListener("pointerup", e => {
+        if (pointerState.down && !pointerState.moved) {
+          handle3DClick(e);
+        }
+        pointerState.down = false;
+      });
+
+      window.addEventListener("resize", () => {
+        if (!renderer) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (animCallback) animCallback();
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function clear3DScene() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      clickableMeshes = [];
+      animCallback = null;
+      resetCameraView();
+    }
+
+    function resetCameraView() {
+      if (!rootGroup) return;
+      rootGroup.rotation.set(0.18, -0.45, 0);
+      camera.position.set(0, 4.2, 11.5);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function handle3DClick(e) {
+      if (clickableMeshes.length === 0) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.onClick) {
+        hits[0].object.userData.onClick(hits[0].object);
+      }
+    }
+
+    // 為每個 3D 幾何體加上純白 CAD 製圖邊線 (white lines on blue)
+    function attachBlueprintEdges(mesh, lineColor = 0xFFFFFF) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry);
+      const lineMat = new THREE.LineBasicMaterial({ color: lineColor });
+      const wireframe = new THREE.LineSegments(edges, lineMat);
+      mesh.add(wireframe);
+    }
+
+    // 繪製機械藍圖風格平面材質（工程細格線 + 雙線製圖框 + 尺寸標註）
+    function createFaceTexture({
+      bg = "#1E3A8A",
+      border = "#FFFFFF",
+      textColor = "#FFFFFF",
+      subColor = "#93C5FD",
+      title = "",
+      sub = "",
+      grid = true
+    }) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 512, 512);
+
+      if (grid) {
+        ctx.strokeStyle = bg === "#FFFFFF" || bg === "#F0F7FF"
+          ? "rgba(37, 99, 235, 0.16)"
+          : "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 2;
+        for (let i = 64; i < 512; i += 64) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+      }
+
+      // 雙層製圖外框線
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 12;
+      ctx.strokeRect(8, 8, 496, 496);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(22, 22, 468, 468);
+
+      // 工程圖四角十字定位標記
+      const corners = [[38, 38], [474, 38], [38, 474], [474, 474]];
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 3;
+      corners.forEach(([cx, cy]) => {
+        ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx + 10, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 10); ctx.stroke();
+      });
+
+      if (title) {
+        ctx.fillStyle = textColor;
+        ctx.font = "900 48px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(title, 256, sub ? 222 : 256);
+      }
+      if (sub) {
+        ctx.fillStyle = subColor;
+        ctx.font = "800 35px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(sub, 256, 304);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    /*************************************************************************
+     * 5 大關卡核心邏輯（課本 p.98 - p.103 同步設計）
+     *************************************************************************/
+    function startLevel(levelNum) {
+      showScreen("screen-game");
+      clear3DScene();
+      state.inputBuffer = "";
+      state.phaseStartTime = performance.now();
+      state.itemStartTime = performance.now();
+
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
+
+      if (levelNum === 1) setupLevel1();
+      if (levelNum === 2) setupLevel2();
+      if (levelNum === 3) setupLevel3(0);
+      if (levelNum === 4) setupLevel4(0);
+      if (levelNum === 5) setupLevel5A("A");
+    }
+
+    function completeLevel(levelNum, nextAction) {
+      const key = `g-${levelNum}`;
+      state.levelTimes[key] = Math.round(performance.now() - state.phaseStartTime);
+      AudioEngine.play("correct");
+      triggerPopFX("🎉 藍圖完成！");
+      setTimeout(nextAction, 1100);
+    }
+
+    /* -----------------------------------------------------------------------
+     * 第 1 關：妙妙與豆豆的展開圖配對（課本 p.98：6×5×3 cm 相對面貼色紙）
+     * ----------------------------------------------------------------------- */
+    function setupLevel1() {
+      state.currentPhase = "g-1";
+      updateHUD("第 1 關：展開圖相對面配對", 10, true);
+      const cfg = QUESTION_BANK.levels.level1;
+      const w = 3.0, h = 1.6, d = 2.5;
+
+      let isUnfolded = false;
+      let targetUnfold = 0;
+      let currentUnfold = 0;
+      let selectedColorIdx = 0;
+      const faceColors = { top: -1, bottom: -1, front: -1, back: -1, left: -1, right: -1 };
+      const faceNames = {
+        top: "上面 (6×5)", bottom: "下面 (6×5)",
+        front: "前面 (6×3)", back: "後面 (6×3)",
+        left: "左面 (5×3)", right: "右面 (5×3)"
+      };
+      const faceMeshes = {};
+
+      function makePanel(key, pw, ph, pd, label) {
+        const geo = new THREE.BoxGeometry(pw, ph, pd);
+        const tex = createFaceTexture({
+          bg: "#1E3A8A",
+          border: "#FFFFFF",
+          textColor: "#FFFFFF",
+          subColor: "#93C5FD",
+          title: label,
+          sub: "點擊標記同色"
+        });
+        const mat = new THREE.MeshLambertMaterial({ map: tex });
+        const mesh = new THREE.Mesh(geo, mat);
+        attachBlueprintEdges(mesh, 0xFFFFFF);
+        mesh.userData = {
+          faceKey: key,
+          onClick: () => paintFaceL1(key)
+        };
+        clickableMeshes.push(mesh);
+        faceMeshes[key] = mesh;
+        return mesh;
+      }
+
+      const bottomMesh = makePanel("bottom", w, 0.08, d, "下面 6×5");
+      bottomMesh.position.set(0, -h / 2, 0);
+      rootGroup.add(bottomMesh);
+
+      const frontHinge = new THREE.Group();
+      frontHinge.position.set(0, -h / 2, d / 2);
+      const frontMesh = makePanel("front", w, h, 0.08, "前面 6×3");
+      frontMesh.position.set(0, h / 2, 0);
+      frontHinge.add(frontMesh);
+      rootGroup.add(frontHinge);
+
+      const backHinge = new THREE.Group();
+      backHinge.position.set(0, -h / 2, -d / 2);
+      const backMesh = makePanel("back", w, h, 0.08, "後面 6×3");
+      backMesh.position.set(0, h / 2, 0);
+      backHinge.add(backMesh);
+      rootGroup.add(backHinge);
+
+      const topHinge = new THREE.Group();
+      topHinge.position.set(0, h, 0);
+      const topMesh = makePanel("top", w, 0.08, d, "上面 6×5");
+      topMesh.position.set(0, 0, d / 2);
+      topHinge.add(topMesh);
+      backHinge.add(topHinge);
+
+      const leftHinge = new THREE.Group();
+      leftHinge.position.set(-w / 2, -h / 2, 0);
+      const leftMesh = makePanel("left", 0.08, h, d, "左面 5×3");
+      leftMesh.position.set(0, h / 2, 0);
+      leftHinge.add(leftMesh);
+      rootGroup.add(leftHinge);
+
+      const rightHinge = new THREE.Group();
+      rightHinge.position.set(w / 2, -h / 2, 0);
+      const rightMesh = makePanel("right", 0.08, h, d, "右面 5×3");
+      rightMesh.position.set(0, h / 2, 0);
+      rightHinge.add(rightMesh);
+      rootGroup.add(rightHinge);
+
+      animCallback = () => {
+        currentUnfold += (targetUnfold - currentUnfold) * 0.12;
+        frontHinge.rotation.x = (Math.PI / 2) * currentUnfold;
+        backHinge.rotation.x = -(Math.PI / 2) * currentUnfold;
+        topHinge.rotation.x = -(Math.PI / 2) * currentUnfold;
+        leftHinge.rotation.z = (Math.PI / 2) * currentUnfold;
+        rightHinge.rotation.z = -(Math.PI / 2) * currentUnfold;
+      };
+
+      function paintFaceL1(key) {
+        AudioEngine.play("click");
+        faceColors[key] = selectedColorIdx;
+        const cObj = cfg.colors[selectedColorIdx];
+        faceMeshes[key].material.map = createFaceTexture({
+          bg: cObj.hex,
+          border: "#FFFFFF",
+          textColor: "#FFFFFF",
+          subColor: "#F0F7FF",
+          title: faceNames[key],
+          sub: cObj.name
+        });
+        faceMeshes[key].material.needsUpdate = true;
+      }
+
+      const actions = document.getElementById("viewport-actions");
+      actions.innerHTML = `
+        <button id="btn-toggle-unfold" class="btn btn-accent">📐 攤平為妙妙的展開圖</button>
+      `;
+      document.getElementById("btn-toggle-unfold").onclick = () => {
+        AudioEngine.play("click");
+        isUnfolded = !isUnfolded;
+        targetUnfold = isUnfolded ? 1 : 0;
+        if (isUnfolded) {
+          rootGroup.rotation.set(0.85, 0, 0);
+          camera.position.set(0, 6.5, 12.5);
+          document.getElementById("btn-toggle-unfold").textContent = "📦 摺疊回立體藍圖";
+        } else {
+          resetCameraView();
+          document.getElementById("btn-toggle-unfold").textContent = "📐 攤平為妙妙的展開圖";
+        }
+      };
+
+      setMascotDialogue("這是課本第 98 頁豆豆的 <strong>6×5×3 cm 長方體藍圖</strong>！先按「攤平為妙妙的展開圖」，再用<strong> 3 種色票</strong>把「相對的面」標記相同顏色！");
+
+      const task = document.getElementById("task-container");
+      task.innerHTML = `
+        <div class="task-title"><span>🎨 任務 1：相對面貼色紙</span><span>目標：3 組相對面</span></div>
+        <div class="task-desc">1. 選擇下方一種高對比製圖色票。<br/>2. 點擊展開圖上的「相對兩面」塗同色（上下面 6×5、前後面 6×3、左右面 5×3）。</div>
+        <div class="color-palette" id="l1-palette"></div>
+        <button class="btn btn-success" style="margin-top:auto;" onclick="verifyLevel1()">✔️ 檢查相對面配對</button>
+      `;
+
+      const pal = document.getElementById("l1-palette");
+      cfg.colors.forEach((c, idx) => {
+        const sw = document.createElement("button");
+        sw.className = "color-swatch" + (idx === 0 ? " active" : "");
+        sw.style.backgroundColor = c.hex;
+        sw.textContent = c.name;
+        sw.onclick = () => {
+          AudioEngine.play("click");
+          selectedColorIdx = idx;
+          document.querySelectorAll(".color-swatch").forEach(el => el.classList.remove("active"));
+          sw.classList.add("active");
+        };
+        pal.appendChild(sw);
+      });
+
+      window.verifyLevel1 = () => {
+        state.attemptsTotal++;
+        const elapsed = performance.now() - state.itemStartTime;
+        const allColored = Object.values(faceColors).every(v => v !== -1);
+        const pair1 = faceColors.top === faceColors.bottom;
+        const pair2 = faceColors.front === faceColors.back;
+        const pair3 = faceColors.left === faceColors.right;
+        const distinct = new Set([faceColors.top, faceColors.front, faceColors.left]).size === 3;
+
+        if (allColored && pair1 && pair2 && pair3 && distinct) {
+          addScore(100);
+          logAttempt({ phase: "g-1", item: "g1_net_pair", topic: "目標1_表面積意義與計算", choice: "3對相對面配對成功", correct: true, ms: elapsed, miscon: "none" });
+          setMascotDialogue("太棒了！<strong>上下面(6×5)、前後面(6×3)、左右面(5×3)</strong>兩兩全等且相對，這就是長方體展開圖的重點！", "success");
+          completeLevel(1, () => startLevel(2));
+        } else {
+          state.combo = 0;
+          AudioEngine.play("wrong");
+          logAttempt({ phase: "g-1", item: "g1_net_pair", topic: "目標1_表面積意義與計算", choice: JSON.stringify(faceColors), correct: false, ms: elapsed, miscon: "net_adjacent_miscon" });
+          state.wrongBook.push({
+            phaseLabel: "第 1 關（課本 p.98 展開圖配對）",
+            question: "將長 6 cm、寬 5 cm、高 3 cm 長方體展開圖的 3 組相對面貼上 3 種不同色紙",
+            userChoice: "相對面顏色未成對或重複",
+            correctChoice: "上下面同色、前後面同色、左右面同色（共 3 種顏色）",
+            misconLabel: "迷思：展開圖相對面位置判斷錯誤",
+            explain: "長方體相對的面全等：上、下面都是 6×5 cm；前、後面都是 6×3 cm；左、右面都是 5×3 cm。"
+          });
+          setMascotDialogue("還沒配對成功喔！記得：<strong>長寬一樣的兩個面才是相對面</strong>（例如上面 6×5 和下面 6×5 要貼同色），且 3 組要用不同顏色！", "error");
+        }
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+     * 第 2 關：逐面塗裝與宇翔的訂正題（課本 p.99：6×4×3 cm，算一面後對面同步 ×2）
+     * ----------------------------------------------------------------------- */
+    function setupLevel2() {
+      state.currentPhase = "g-2";
+      updateHUD("第 2 關：逐面塗裝與公式歸納", 28, true);
+      const { L, W, H } = QUESTION_BANK.levels.level2;
+      const pw = 3.4, ph = 1.9, pd = 2.4;
+
+      const pairData = {
+        tb: { name: "上／下面 (A)", dim: `${L} × ${W}`, area: L * W, color: "#2563EB", done: false },
+        lr: { name: "左／右面 (B)", dim: `${W} × ${H}`, area: W * H, color: "#0D9488", done: false },
+        fb: { name: "前／後面 (C)", dim: `${L} × ${H}`, area: L * H, color: "#F59E0B", done: false }
+      };
+      let activePairKey = null;
+      let formulaStep = false;
+      const meshes = {};
+
+      function createSide(key, pairKey, mw, mh, md, pos, label) {
+        const geo = new THREE.BoxGeometry(mw, mh, md);
+        const tex = createFaceTexture({
+          bg: "#1E3A8A",
+          border: "#FFFFFF",
+          textColor: "#FFFFFF",
+          subColor: "#93C5FD",
+          title: label,
+          sub: "點我計算面積"
+        });
+        const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
+        mesh.position.set(...pos);
+        attachBlueprintEdges(mesh, 0xFFFFFF);
+        mesh.userData = {
+          pairKey,
+          onClick: () => selectPairL2(pairKey)
+        };
+        clickableMeshes.push(mesh);
+        meshes[key] = mesh;
+      }
+
+      createSide("top", "tb", pw, 0.08, pd, [0, ph / 2, 0], `A 上面 (${L}×${W})`);
+      createSide("bottom", "tb", pw, 0.08, pd, [0, -ph / 2, 0], `下面 (${L}×${W})`);
+      createSide("left", "lr", 0.08, ph, pd, [-pw / 2, 0, 0], `左面 (${W}×${H})`);
+      createSide("right", "lr", 0.08, ph, pd, [pw / 2, 0, 0], `B 右面 (${W}×${H})`);
+      createSide("front", "fb", pw, ph, 0.08, [0, 0, pd / 2], `C 前面 (${L}×${H})`);
+      createSide("back", "fb", pw, ph, 0.08, [0, 0, -pd / 2], `後面 (${L}×${H})`);
+
+      Object.values(meshes).forEach(m => rootGroup.add(m));
+      document.getElementById("viewport-actions").innerHTML = "";
+      setMascotDialogue(`這是課本第 99 頁宇翔算錯的長方體藍圖（<strong>長 ${L}、寬 ${W}、高 ${H} cm</strong>）！點擊 3D 方塊上的面，看看為什麼宇翔只算 54 會算錯！`);
+
+      function selectPairL2(pairKey) {
+        if (formulaStep) return;
+        AudioEngine.play("click");
+        if (pairData[pairKey].done) {
+          setMascotDialogue(`這組「${pairData[pairKey].name}」已經塗裝完成囉！請點擊還沒上色的面。`);
+          return;
+        }
+        activePairKey = pairKey;
+        state.inputBuffer = "";
+        renderTaskL2();
+      }
+
+      function renderTaskL2() {
+        const task = document.getElementById("task-container");
+        if (!formulaStep) {
+          const p = activePairKey ? pairData[activePairKey] : null;
+          task.innerHTML = `
+            <div class="task-title"><span>🖌️ 任務 2A：單面計算 → 對面同步 ×2</span><span>已完成 ${Object.values(pairData).filter(x => x.done).length}/3 組</span></div>
+            <div class="task-desc">${p ? `已選擇：<strong>${p.name}</strong>（邊長 <strong>${p.dim} cm</strong>），請問<strong>單一面</strong>的面積是多少？` : "👈 請先點擊左側藍圖上的 A、B 或 C 面！"}</div>
+            ${p ? buildNumpadHTML("cm²", "確認塗裝") : ""}
+          `;
+        } else {
+          task.innerHTML = `
+            <div class="task-title"><span>🧮 任務 2B：幫宇翔訂正正確答案</span><span>課本 p.99 做做看</span></div>
+            <div class="task-desc">宇翔只算了 6×4 + 4×3 + 6×3 = <strong>54</strong>，忘了還有對面！<br/>正確表面積 = <strong>(24 + 12 + 18) × 2</strong> = ？</div>
+            ${buildNumpadHTML("cm²", "完成訂正")}
+          `;
+        }
+      }
+
+      renderTaskL2();
+
+      window.onNumpadConfirm = () => {
+        const val = parseInt(state.inputBuffer, 10);
+        if (isNaN(val)) return;
+        state.attemptsTotal++;
+        const elapsed = performance.now() - state.itemStartTime;
+
+        if (!formulaStep) {
+          const p = pairData[activePairKey];
+          if (val === p.area) {
+            p.done = true;
+            addScore(50);
+            AudioEngine.play("correct");
+            triggerPopFX(`✨ 對面同步上色 × 2！`);
+            logAttempt({ phase: "g-2", item: `g2_face_${activePairKey}`, topic: "目標1_表面積意義與計算", choice: val, correct: true, ms: elapsed, miscon: "none" });
+
+            const mapPairs = { tb: ["top", "bottom"], fb: ["front", "back"], lr: ["left", "right"] };
+            mapPairs[activePairKey].forEach(sideKey => {
+              meshes[sideKey].material.map = createFaceTexture({
+                bg: p.color,
+                border: "#FFFFFF",
+                textColor: "#FFFFFF",
+                subColor: "#F0F7FF",
+                title: `${p.area} cm²`,
+                sub: "相對面 × 2"
+              });
+              meshes[sideKey].material.needsUpdate = true;
+            });
+
+            activePairKey = null;
+            state.inputBuffer = "";
+            state.itemStartTime = performance.now();
+
+            if (Object.values(pairData).every(x => x.done)) {
+              formulaStep = true;
+              setMascotDialogue("看見了嗎？每塗一面，對面就同步上色 <strong>× 2</strong>！現在幫宇翔把三種面的面積加起來再 <strong>× 2</strong>！", "success");
+            } else {
+              setMascotDialogue(`答對了！單面 <strong>${p.area} cm²</strong>，對面同步上色 <strong>× 2</strong>！請繼續點擊下一組面。`, "success");
+            }
+            renderTaskL2();
+          } else {
+            state.combo = 0;
+            AudioEngine.play("wrong");
+            logAttempt({ phase: "g-2", item: `g2_face_${activePairKey}`, topic: "目標1_表面積意義與計算", choice: val, correct: false, ms: elapsed, miscon: "calc_error" });
+            setMascotDialogue(`算錯囉！這個面的兩邊是 <strong>${p.dim} cm</strong>，長方形面積 = 長 × 寬，再試一次！`, "error");
+          }
+        } else {
+          if (val === 108) {
+            addScore(100);
+            logAttempt({ phase: "g-2", item: "g2_total_formula", topic: "目標1_表面積意義與計算", choice: val, correct: true, ms: elapsed, miscon: "none" });
+            setMascotDialogue("訂正成功！<strong>(長×寬 + 寬×高 + 長×高) × 2 = 108 平方公分</strong>，再也不會忘記乘以 2 了！", "success");
+            completeLevel(2, () => startLevel(3));
+          } else {
+            state.combo = 0;
+            AudioEngine.play("wrong");
+            const miscon = val === 54 ? "forgot_times_2" : (val === 72 ? "volume_confusion" : "calc_error");
+            logAttempt({ phase: "g-2", item: "g2_total_formula", topic: "目標1_表面積意義與計算", choice: val, correct: false, ms: elapsed, miscon });
+            setMascotDialogue(
+              val === 54
+                ? "⚠️ 54 跟宇翔犯了一樣的錯！只算了 3 個面，忘記「× 2」把對面算進去！"
+                : val === 72
+                  ? "⚠️ 6×4×3 = 72 是「體積」不是表面積喔！"
+                  : "💡 先算 24 + 12 + 18 = 54，再算 54 × 2 看看！",
+              "error"
+            );
+          }
+        }
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+     * 第 3 關：3D 旋轉偵探（題 1：課本 p.100 特殊長方體 6×6×10；題 2：課本 p.97 單面 100cm² 正方體）
+     * ----------------------------------------------------------------------- */
+    function setupLevel3(subIdx) {
+      state.currentPhase = "g-3";
+      updateHUD(`第 3 關：3D 藍圖旋轉偵探 (${subIdx + 1}/2)`, 45 + subIdx * 10, true);
+      clear3DScene();
+      state.inputBuffer = "";
+      state.itemStartTime = performance.now();
+
+      const item = QUESTION_BANK.levels.level3[subIdx];
+      const boxGeo = item.type === "square_prism"
+        ? new THREE.BoxGeometry(2.2, 3.4, 2.2)
+        : new THREE.BoxGeometry(2.8, 2.8, 2.8);
+
+      let materials;
+      if (item.type === "square_prism") {
+        materials = [
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#1E3A8A", border: "#FFFFFF", title: "側面長方形", sub: "寬 6 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#F59E0B", border: "#FFFFFF", textColor: "#1E3A8A", subColor: "#FFFFFF", title: "🔍 背面標註", sub: "高 = 10 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#2563EB", border: "#FFFFFF", title: "上面正方形", sub: "6 × 6 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#2563EB", border: "#FFFFFF", title: "下面正方形", sub: "6 × 6 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#1E3A8A", border: "#FFFFFF", title: "前面長方形", sub: "寬 6 cm / 高 ?" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#F59E0B", border: "#FFFFFF", textColor: "#1E3A8A", subColor: "#FFFFFF", title: "🔍 背面標註", sub: "高 = 10 cm" }) })
+        ];
+      } else {
+        materials = [
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#1E3A8A", border: "#FFFFFF", title: "正方體藍圖", sub: "6 個全等正方形" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#F59E0B", border: "#FFFFFF", textColor: "#1E3A8A", subColor: "#FFFFFF", title: "🔍 背面標註", sub: "1 個面 = 100 cm²" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#1E3A8A", border: "#FFFFFF", title: "正方體藍圖", sub: "上面" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#1E3A8A", border: "#FFFFFF", title: "正方體藍圖", sub: "下面" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#1E3A8A", border: "#FFFFFF", title: "正方體藍圖", sub: "單面面積 = ? cm²" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#F59E0B", border: "#FFFFFF", textColor: "#1E3A8A", subColor: "#FFFFFF", title: "🔍 背面標註", sub: "1 個面 = 100 cm²" }) })
+        ];
+      }
+
+      const cube = new THREE.Mesh(boxGeo, materials);
+      attachBlueprintEdges(cube, 0xFFFFFF);
+      rootGroup.add(cube);
+      rootGroup.rotation.set(0.22, -0.35, 0);
+
+      document.getElementById("viewport-actions").innerHTML = "";
+      setMascotDialogue(subIdx === 0
+        ? "這是課本第 100 頁的長方體！上、下是邊長 6 cm 的正方形，請<strong>拖曳旋轉藍圖方塊</strong>找出背面的「高」，算出總表面積！"
+        : "這是課本第 97 頁的正方體盒子！快<strong>拖曳旋轉到背面</strong>查看「單一面的面積」，再算出整個盒子的表面積！");
+
+      const task = document.getElementById("task-container");
+      task.innerHTML = `
+        <div class="task-title"><span>🕵️ 偵探任務 ${subIdx + 1}/2</span><span>拖曳旋轉找線索</span></div>
+        <div class="task-desc">${item.type === "square_prism"
+          ? "上、下面為邊長 6 cm 正方形，側面為 4 個相同長方形。旋轉找出背面的「高」，計算<strong>總表面積</strong>："
+          : "旋轉 3D 正方體盒子，查看背面標註上「每個面的面積」，計算<strong>整個正方體的表面積</strong>："}</div>
+        ${buildNumpadHTML("cm²", "提交偵探答案")}
+      `;
+
+      window.onNumpadConfirm = () => {
+        const val = parseInt(state.inputBuffer, 10);
+        if (isNaN(val)) return;
+        state.attemptsTotal++;
+        const elapsed = performance.now() - state.itemStartTime;
+
+        if (val === item.ans) {
+          addScore(100);
+          logAttempt({ phase: "g-3", item: `g3_detective_${subIdx + 1}`, topic: "目標1_表面積意義與計算", choice: val, correct: true, ms: elapsed, miscon: "none" });
+          if (subIdx === 0) {
+            AudioEngine.play("correct");
+            triggerPopFX("🔍 破案成功！");
+            setMascotDialogue("漂亮！6×6×2 + 6×10×4 = 72 + 240 = 312 cm²！接著挑戰第 2 個正方體謎題！", "success");
+            setTimeout(() => setupLevel3(1), 1000);
+          } else {
+            setMascotDialogue("完全正確！每個面 100 cm²，6 個面就是 100 × 6 = 600 cm²！", "success");
+            completeLevel(3, () => startLevel(4));
+          }
+        } else {
+          state.combo = 0;
+          AudioEngine.play("wrong");
+          rootGroup.rotation.set(0.2, 2.5, 0);
+          let miscon = "calc_error";
+          let msg = "💡 我已經幫你把背面標註轉出來了，再算算看 6 個面的總和喔！";
+          if (subIdx === 0 && val === 360) {
+            miscon = "volume_confusion";
+            msg = "⚠️ 6×6×10 = 360 是「體積」不是表面積！要算 2 個正方形 + 4 個長方形喔！";
+          } else if (subIdx === 0 && val === 156) {
+            miscon = "forgot_times_2";
+            msg = "⚠️ 156 只有一半的面！記得上下有 2 個正方形、側面有 4 個長方形！";
+          } else if (subIdx === 1 && val === 1000) {
+            miscon = "volume_confusion";
+            msg = "⚠️ 正方體只有「6 個面」，不是 10 個面喔！100 × 6 = ？";
+          }
+          logAttempt({ phase: "g-3", item: `g3_detective_${subIdx + 1}`, topic: "目標1_表面積意義與計算", choice: val, correct: false, ms: elapsed, miscon });
+          state.wrongBook.push({
+            phaseLabel: `第 3 關（課本例題偵探 ${subIdx + 1}）`,
+            question: subIdx === 0 ? "上、下為邊長 6 cm 正方形、高 10 cm 長方體表面積" : "每個面面積為 100 cm² 的正方體表面積",
+            userChoice: `${val} 平方公分`,
+            correctChoice: `${item.ans} 平方公分`,
+            misconLabel: translateMiscon(miscon),
+            explain: subIdx === 0 ? "6×6×2 + 6×10×4 = 72 + 240 = 312 平方公分" : "正方體有 6 個全等正方形面：100 × 6 = 600 平方公分"
+          });
+          setMascotDialogue(msg, "error");
+        }
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+     * 第 4 關：生活缺面題（題 1：無蓋水族箱 10×8×5；題 2：課本 p.101 餅乾盒貼一圈商標紙 10×10×12）
+     * ----------------------------------------------------------------------- */
+    function setupLevel4(subIdx) {
+      state.currentPhase = "g-4";
+      updateHUD(`第 4 關：生活缺面應用 (${subIdx + 1}/2)`, 65 + subIdx * 8, true);
+      clear3DScene();
+      state.inputBuffer = "";
+      state.itemStartTime = performance.now();
+
+      const item = QUESTION_BANK.levels.level4[subIdx];
+      const removedSet = new Set();
+      const pw = subIdx === 0 ? 3.6 : 2.5;
+      const ph = subIdx === 0 ? 1.9 : 3.0;
+      const pd = subIdx === 0 ? 2.9 : 2.5;
+
+      const bodyMat = new THREE.MeshLambertMaterial({
+        map: createFaceTexture({
+          bg: "#1E3A8A",
+          border: "#FFFFFF",
+          textColor: "#FFFFFF",
+          subColor: "#93C5FD",
+          title: item.title,
+          sub: `${item.L}×${item.W}×${item.H} cm`
+        })
+      });
+      const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pd), bodyMat);
+      attachBlueprintEdges(bodyMesh, 0xFFFFFF);
+      rootGroup.add(bodyMesh);
+
+      const lidMeshes = {};
+      if (item.lidsToRemove.includes("top")) {
+        const topLid = new THREE.Mesh(
+          new THREE.BoxGeometry(pw + 0.06, 0.14, pd + 0.06),
+          new THREE.MeshLambertMaterial({
+            map: createFaceTexture({
+              bg: "#DC2626",
+              border: "#FFFFFF",
+              textColor: "#FFFFFF",
+              subColor: "#FEE2E2",
+              title: "⚠️ 頂面（點我移除）",
+              sub: "不需貼紙／無蓋"
+            })
+          })
+        );
+        topLid.position.set(0, ph / 2 + 0.08, 0);
+        attachBlueprintEdges(topLid, 0xFFFFFF);
+        topLid.userData = { onClick: () => removeFaceL4("top") };
+        clickableMeshes.push(topLid);
+        lidMeshes.top = topLid;
+        rootGroup.add(topLid);
+      }
+
+      if (item.lidsToRemove.includes("bottom")) {
+        const botLid = new THREE.Mesh(
+          new THREE.BoxGeometry(pw + 0.06, 0.14, pd + 0.06),
+          new THREE.MeshLambertMaterial({
+            map: createFaceTexture({
+              bg: "#DC2626",
+              border: "#FFFFFF",
+              textColor: "#FFFFFF",
+              subColor: "#FEE2E2",
+              title: "⚠️ 底面（點我移除）",
+              sub: "下面不貼商標紙"
+            })
+          })
+        );
+        botLid.position.set(0, -ph / 2 - 0.08, 0);
+        attachBlueprintEdges(botLid, 0xFFFFFF);
+        botLid.userData = { onClick: () => removeFaceL4("bottom") };
+        clickableMeshes.push(botLid);
+        lidMeshes.bottom = botLid;
+        rootGroup.add(botLid);
+      }
+
+      function allLidsRemoved() {
+        return item.lidsToRemove.every(k => removedSet.has(k));
+      }
+
+      function removeFaceL4(key) {
+        if (removedSet.has(key)) return;
+        removedSet.add(key);
+        AudioEngine.play("click");
+        rootGroup.remove(lidMeshes[key]);
+        clickableMeshes = clickableMeshes.filter(m => m !== lidMeshes[key]);
+
+        if (allLidsRemoved()) {
+          triggerPopFX(`🗑️ 移除完成（剩 ${item.remainCount} 個面）！`);
+          setMascotDialogue(subIdx === 0
+            ? "很好！頂面已移除，現在只剩<strong> 5 個面</strong>（1 個底面 + 4 個側面），請算出總面積！"
+            : "太棒了！上、下面都已移除，現在只剩<strong>側面 4 個長方形</strong>（10×12 cm），請算出商標紙面積！", "success");
+        } else {
+          triggerPopFX("🗑️ 已移除 1 面，還剩 1 個紅色面！");
+          setMascotDialogue("已經移除一面了！請<strong>旋轉藍圖方塊</strong>把另一面的紅色蓋子也點掉（上、下面都不貼）！");
+        }
+        renderTaskL4();
+      }
+
+      document.getElementById("viewport-actions").innerHTML = item.lidsToRemove.map(k =>
+        `<button class="btn btn-danger" onclick="removeFaceL4('${k}')">🗑️ 移除${k === "top" ? "頂面" : "底面"}</button>`
+      ).join("");
+      window.removeFaceL4 = removeFaceL4;
+
+      setMascotDialogue(subIdx === 0
+        ? `客戶訂製<strong>「無蓋玻璃水族箱」（10×8×5 cm）</strong>！請先點擊上方紅色的<strong>頂面</strong>將它移除！`
+        : `課本第 101 頁任務：<strong>「長方體餅乾盒」（10×10×12 cm）</strong>圍一圈貼商標紙，<strong>上、下面不貼</strong>！請先移除上、下兩個紅色面！`);
+
+      function renderTaskL4() {
+        const task = document.getElementById("task-container");
+        const ready = allLidsRemoved();
+        task.innerHTML = `
+          <div class="task-title"><span>${subIdx === 0 ? "🐠" : "🍪"} ${item.title} (${subIdx + 1}/2)</span><span>計算面數：${ready ? item.remainCount + " 個面" : "請先移除紅面"}</span></div>
+          <div class="task-desc">${ready
+            ? `${item.desc}<br/>尺寸：長 ${item.L} cm、寬 ${item.W} cm、高 ${item.H} cm：`
+            : `⚠️ 步驟 1：請先點擊左側 3D 藍圖上所有「紅色標記面」（共 ${item.lidsToRemove.length} 個）將它們移除！`}</div>
+          ${ready ? buildNumpadHTML("cm²", "確認面積") : ""}
+        `;
+      }
+      renderTaskL4();
+
+      window.onNumpadConfirm = () => {
+        if (!allLidsRemoved()) return;
+        const val = parseInt(state.inputBuffer, 10);
+        if (isNaN(val)) return;
+        state.attemptsTotal++;
+        const elapsed = performance.now() - state.itemStartTime;
+
+        if (val === item.ans) {
+          addScore(100);
+          logAttempt({ phase: "g-4", item: `g4_open_${subIdx + 1}`, topic: "目標3_缺面生活應用", choice: val, correct: true, ms: elapsed, miscon: "none" });
+          if (subIdx === 0) {
+            AudioEngine.play("correct");
+            triggerPopFX("✅ 水族箱完成！");
+            setMascotDialogue("計算完全正確！10×8 + (10×5 + 8×5)×2 = 260 cm²！接著挑戰課本第 101 頁的餅乾盒商標紙！", "success");
+            setTimeout(() => setupLevel4(1), 1000);
+          } else {
+            setMascotDialogue("太棒了！上、下面不貼，側面 4 個長方形 10 × 12 × 4 = 480 cm²！準備進入課本 7-3 切割與拼合挑戰！", "success");
+            completeLevel(4, () => startLevel(5));
+          }
+        } else {
+          state.combo = 0;
+          AudioEngine.play("wrong");
+          let miscon = "calc_error";
+          let msg = subIdx === 0
+            ? "💡 無蓋只有 1 個底面（10×8）加上 4 個側面，再算一次看看！"
+            : "💡 上、下面不貼，只需要算側面 4 個長 10 cm、寬 12 cm 的長方形喔！";
+          if (val === item.sixFace) {
+            miscon = "included_lid";
+            msg = "⚠️ 你算成 6 個面的總表面積了！記得把不貼紙的面扣掉喔！";
+          } else if (val === item.vol) {
+            miscon = "volume_confusion";
+            msg = "⚠️ 這是體積（長×寬×高）不是表面積喔！";
+          }
+          logAttempt({ phase: "g-4", item: `g4_open_${subIdx + 1}`, topic: "目標3_缺面生活應用", choice: val, correct: false, ms: elapsed, miscon });
+          state.wrongBook.push({
+            phaseLabel: `第 4 關（${item.title}）`,
+            question: `${item.title}（${item.L}×${item.W}×${item.H} cm）`,
+            userChoice: `${val} 平方公分`,
+            correctChoice: `${item.ans} 平方公分`,
+            misconLabel: translateMiscon(miscon),
+            explain: subIdx === 0 ? "底面 10×8 + 四周 (10×5 + 8×5)×2 = 80 + 180 = 260 平方公分" : "上、下面不貼，側面 4 個相同長方形：10 × 12 × 4 = 480 平方公分"
+          });
+          setMascotDialogue(msg, "error");
+        }
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+     * 第 5A 關：妙妙鋸木塊（課本 p.102 做做看：10×8×3 cm 切法甲 8×3×2=48 / 切法乙 10×8×2=160）
+     * ----------------------------------------------------------------------- */
+    function setupLevel5A(cutKey) {
+      state.currentPhase = "g-5";
+      updateHUD(`第 5 關(A)：妙妙鋸木塊 (${cutKey === "A" ? "切法甲" : "切法乙"})`, cutKey === "A" ? 80 : 86, true);
+      clear3DScene();
+      state.inputBuffer = "";
+      state.itemStartTime = performance.now();
+
+      const cfg = QUESTION_BANK.levels.level5A;
+      const cutInfo = cfg.cuts[cutKey];
+      let predicted = false;
+      let sawed = false;
+      let gap = 0;
+
+      const fullW = 3.6, fullH = 1.4, fullD = 2.6;
+      const woodTex = createFaceTexture({
+        bg: "#1E3A8A",
+        border: "#FFFFFF",
+        textColor: "#FFFFFF",
+        subColor: "#93C5FD",
+        title: "10×8×3 cm",
+        sub: "原木塊藍圖"
+      });
+      // 工地琥珀橘高光新切面
+      const glowAmberMat = new THREE.MeshBasicMaterial({
+        map: createFaceTexture({
+          bg: "#F59E0B",
+          border: "#FFFFFF",
+          textColor: "#FFFFFF",
+          subColor: "#FEF3C7",
+          title: "✨ 新切面",
+          sub: `${cutInfo.cutW}×${cutInfo.cutH} cm`
+        })
+      });
+      const woodMat = new THREE.MeshLambertMaterial({ map: woodTex });
+
+      let block1, block2, sawPlane;
+      if (cutInfo.axis === "x") {
+        const hw = fullW / 2;
+        block1 = new THREE.Mesh(new THREE.BoxGeometry(hw, fullH, fullD), [glowAmberMat, woodMat, woodMat, woodMat, woodMat, woodMat]);
+        block1.position.set(-hw / 2, 0, 0);
+        block2 = new THREE.Mesh(new THREE.BoxGeometry(hw, fullH, fullD), [woodMat, glowAmberMat, woodMat, woodMat, woodMat, woodMat]);
+        block2.position.set(hw / 2, 0, 0);
+        sawPlane = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, fullH + 0.5, fullD + 0.5),
+          new THREE.MeshBasicMaterial({ color: 0xDC2626, transparent: true, opacity: 0.78 })
+        );
+      } else {
+        const hh = fullH / 2;
+        block1 = new THREE.Mesh(new THREE.BoxGeometry(fullW, hh, fullD), [woodMat, woodMat, woodMat, glowAmberMat, woodMat, woodMat]);
+        block1.position.set(0, hh / 2, 0);
+        block2 = new THREE.Mesh(new THREE.BoxGeometry(fullW, hh, fullD), [woodMat, woodMat, glowAmberMat, woodMat, woodMat, woodMat]);
+        block2.position.set(0, -hh / 2, 0);
+        sawPlane = new THREE.Mesh(
+          new THREE.BoxGeometry(fullW + 0.5, 0.08, fullD + 0.5),
+          new THREE.MeshBasicMaterial({ color: 0xDC2626, transparent: true, opacity: 0.78 })
+        );
+      }
+
+      attachBlueprintEdges(block1, 0xFFFFFF);
+      attachBlueprintEdges(block2, 0xFFFFFF);
+      rootGroup.add(block1, block2, sawPlane);
+
+      animCallback = () => {
+        if (sawed && gap < 1.25) {
+          gap += 0.06;
+          if (cutInfo.axis === "x") {
+            block1.position.x = -fullW / 4 - gap;
+            block2.position.x = fullW / 4 + gap;
+          } else {
+            block1.position.y = fullH / 4 + gap * 0.85;
+            block2.position.y = -fullH / 4 - gap * 0.85;
+          }
+        }
+      };
+
+      document.getElementById("viewport-actions").innerHTML = `
+        <button class="btn ${cutKey === "A" ? "btn-accent" : "btn-outline"}" onclick="setupLevel5A('A')">切法甲（新切面 8×3）</button>
+        <button class="btn ${cutKey === "B" ? "btn-accent" : "btn-outline"}" onclick="setupLevel5A('B')">切法乙（新切面 10×8）</button>
+      `;
+
+      setMascotDialogue(`課本第 102 頁任務：妙妙要用<strong>「${cutInfo.name}」</strong>把 10×8×3 cm 木塊鋸成兩半！先預測看看：鋸開後<strong>表面積總和</strong>會怎麼變化？`);
+
+      function renderTask5A() {
+        const task = document.getElementById("task-container");
+        if (!predicted) {
+          task.innerHTML = `
+            <div class="task-title"><span>🪚 步驟 1：先預測面積變化</span><span>${cutInfo.name}</span></div>
+            <div class="task-desc">把 10×8×3 cm 的木塊沿紅線鋸成兩塊相同的長方體後，兩塊的表面積總和會比原本：</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" style="flex:1;" onclick="handlePredict5A('inc')">📈 變大（增加）</button>
+              <button class="btn btn-outline" style="flex:1;" onclick="handlePredict5A('same')">➖ 不變</button>
+              <button class="btn btn-outline" style="flex:1;" onclick="handlePredict5A('dec')">📉 變小（減少）</button>
+            </div>
+          `;
+        } else if (!sawed) {
+          task.innerHTML = `
+            <div class="task-title"><span>⚡ 步驟 2：啟動電鋸實測</span><span>${cutInfo.name}</span></div>
+            <div class="task-desc">預測正確！現在按下「啟動電鋸」，觀察切開的地方多出幾個琥珀橘發光切面！</div>
+            <button class="btn btn-accent" style="height:54px;font-size:17px;" onclick="triggerSaw5A()">🪚 啟動電鋸切開木塊！</button>
+          `;
+        } else {
+          task.innerHTML = `
+            <div class="task-title"><span>✨ 步驟 3：計算增加的表面積</span><span>新切面：${cutInfo.cutW}×${cutInfo.cutH} cm</span></div>
+            <div class="task-desc">鋸開後多出<strong> 2 個</strong>長 ${cutInfo.cutW} cm、寬 ${cutInfo.cutH} cm 的琥珀橘新切面，總表面積<strong>增加了多少 cm²</strong>？</div>
+            ${buildNumpadHTML("cm²", "確認增加面積")}
+          `;
+        }
+      }
+      renderTask5A();
+
+      window.handlePredict5A = (choice) => {
+        state.attemptsTotal++;
+        if (choice === "inc") {
+          AudioEngine.play("correct");
+          predicted = true;
+          setMascotDialogue("預測正確！從中間鋸一刀會多出 2 個新的切面，所以總表面積會<strong>變大</strong>！快啟動電鋸吧！", "success");
+          renderTask5A();
+        } else {
+          state.combo = 0;
+          AudioEngine.play("wrong");
+          setMascotDialogue("⚠️ 想想看：原本黏在裡面的地方被鋸開了，會多出 2 個新的表面喔！再選一次！", "error");
+        }
+      };
+
+      window.triggerSaw5A = () => {
+        AudioEngine.play("saw");
+        sawed = true;
+        rootGroup.remove(sawPlane);
+        triggerPopFX("🪚 鋸開！多出 2 個琥珀橘切面！");
+        setMascotDialogue(`哇！兩塊木塊彈開了，中間多出<strong> 2 個琥珀橘色的新切面</strong>（每個 ${cutInfo.cutW}×${cutInfo.cutH} cm），快算出總共增加了多少平方公分！`, "success");
+        renderTask5A();
+      };
+
+      window.onNumpadConfirm = () => {
+        if (!sawed) return;
+        const val = parseInt(state.inputBuffer, 10);
+        if (isNaN(val)) return;
+        state.attemptsTotal++;
+        const elapsed = performance.now() - state.itemStartTime;
+
+        if (val === cutInfo.addedArea) {
+          addScore(100);
+          logAttempt({ phase: "g-5", item: `g5A_cut_${cutKey}`, topic: "目標2_切割與拼合變化", choice: val, correct: true, ms: elapsed, miscon: "none" });
+          if (cutKey === "A") {
+            AudioEngine.play("correct");
+            triggerPopFX("✅ 切法甲增加 48 cm²！");
+            setMascotDialogue("答對了！切法甲多 2 個 8×3 的面（48 cm²）！接著試試看「切法乙」會增加多少，比較哪一種增加比較多！", "success");
+            setTimeout(() => setupLevel5A("B"), 1000);
+          } else {
+            AudioEngine.play("correct");
+            triggerPopFX("🎉 切法乙增加 160 cm²！");
+            setMascotDialogue("太厲害了！切法乙增加 160 cm² > 切法甲 48 cm²！現在進入課本第 103 頁：<strong>品睿與奇奇的積木拼合</strong>！", "success");
+            setTimeout(() => setupLevel5B(1), 1000);
+          }
+        } else {
+          state.combo = 0;
+          AudioEngine.play("wrong");
+          const miscon = val === cutInfo.singleArea ? "single_face_only" : (val === 0 ? "area_unchanged" : "calc_error");
+          logAttempt({ phase: "g-5", item: `g5A_cut_${cutKey}`, topic: "目標2_切割與拼合變化", choice: val, correct: false, ms: elapsed, miscon });
+          setMascotDialogue(
+            val === cutInfo.singleArea
+              ? `⚠️ 你只算了「1 個」琥珀橘新切面（${cutInfo.singleArea} cm²）！兩塊各有 1 個切面，記得要「× 2」喔！`
+              : `💡 每個新切面是 ${cutInfo.cutW} × ${cutInfo.cutH} = ${cutInfo.singleArea} cm²，共有 2 個新切面！`,
+            "error"
+          );
+        }
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+     * 第 5B 關：積木拼合（課本 p.103 品睿 2 塊 4×2×1 cm & 奇奇 6 個邊長 2 cm 正方體）
+     * ----------------------------------------------------------------------- */
+    function setupLevel5B(subTask) {
+      state.currentPhase = "g-5";
+      updateHUD(`第 5 關(B)：積木拼合 (${subTask}/2)`, subTask === 1 ? 92 : 96, true);
+      clear3DScene();
+      state.inputBuffer = "";
+      state.itemStartTime = performance.now();
+
+      let combined = false;
+      let xrayOn = false;
+      let pulseTime = 0;
+      const outerMats = [];
+      const seamMeshes = [];
+      const blocks = [];
+
+      if (subTask === 1) {
+        const bw = 2.6, bh = 0.85, bd = 1.5;
+        const tex = createFaceTexture({
+          bg: "#2563EB",
+          border: "#FFFFFF",
+          textColor: "#FFFFFF",
+          subColor: "#DBEAFE",
+          title: "4×2×1 cm",
+          sub: "品睿的積木"
+        });
+        for (let i = 0; i < 2; i++) {
+          const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, opacity: 1 });
+          outerMats.push(mat);
+          const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat);
+          m.position.set(i === 0 ? -bw / 2 - 0.8 : bw / 2 + 0.8, 0, 0);
+          attachBlueprintEdges(m, 0xFFFFFF);
+          blocks.push(m);
+          rootGroup.add(m);
+        }
+        const seamMat = new THREE.MeshBasicMaterial({ color: 0xDC2626, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+        const seam = new THREE.Mesh(new THREE.PlaneGeometry(bd * 0.96, bh * 0.96), seamMat);
+        seam.rotation.y = Math.PI / 2;
+        seamMeshes.push(seam);
+        rootGroup.add(seam);
+
+        animCallback = () => {
+          pulseTime += 0.08;
+          if (combined) {
+            blocks[0].position.x += (-bw / 2 - blocks[0].position.x) * 0.15;
+            blocks[1].position.x += (bw / 2 - blocks[1].position.x) * 0.15;
+            seamMeshes.forEach(s => {
+              s.material.opacity = 0.5 + Math.sin(pulseTime) * 0.35;
+            });
+          }
+        };
+      } else {
+        const s = 1.15;
+        const tex = createFaceTexture({
+          bg: "#0D9488",
+          border: "#FFFFFF",
+          textColor: "#FFFFFF",
+          subColor: "#CCFBF1",
+          title: "2 cm",
+          sub: "奇奇積木"
+        });
+        for (let i = 0; i < 6; i++) {
+          const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, opacity: 1 });
+          outerMats.push(mat);
+          const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), mat);
+          m.position.set((i - 2.5) * (s + 0.35), 0, 0);
+          attachBlueprintEdges(m, 0xFFFFFF);
+          blocks.push(m);
+          rootGroup.add(m);
+
+          if (i < 5) {
+            const seamMat = new THREE.MeshBasicMaterial({ color: 0xDC2626, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+            const seam = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.94, s * 0.94), seamMat);
+            seam.rotation.y = Math.PI / 2;
+            seam.position.set((i - 2) * s, 0, 0);
+            seamMeshes.push(seam);
+            rootGroup.add(seam);
+          }
+        }
+
+        animCallback = () => {
+          pulseTime += 0.08;
+          if (combined) {
+            for (let i = 0; i < 6; i++) {
+              const targetX = (i - 2.5) * s;
+              blocks[i].position.x += (targetX - blocks[i].position.x) * 0.15;
+            }
+            seamMeshes.forEach(s => {
+              s.material.opacity = 0.5 + Math.sin(pulseTime) * 0.35;
+            });
+          }
+        };
+      }
+
+      document.getElementById("viewport-actions").innerHTML = `
+        <button id="btn-combine-5b" class="btn btn-accent" onclick="triggerCombine5B()">🧲 磁力拼合積木</button>
+        <button id="btn-xray-5b" class="btn btn-danger" disabled onclick="toggleXray5B()">🔍 開啟 X 光透視鏡</button>
+      `;
+
+      setMascotDialogue(subTask === 1
+        ? "課本第 103 頁品睿的<strong> 2 塊 4×2×1 cm 長方體積木</strong>！先按「磁力拼合積木」，再用<strong>「X 光透視鏡」</strong>觀察被遮住的 2×1 cm 貼合面！"
+        : "最後一關！課本第 103 頁奇奇把 <strong>6 塊邊長 2 cm 正方體</strong>排成一排，打開 <strong>X 光透視鏡</strong>數一數總共減少了多少平方公分！");
+
+      window.triggerCombine5B = () => {
+        if (combined) return;
+        combined = true;
+        AudioEngine.play("click");
+        triggerPopFX("🧲 積木拼合！貼合處發紅！");
+        document.getElementById("btn-combine-5b").disabled = true;
+        document.getElementById("btn-xray-5b").disabled = false;
+        setMascotDialogue("積木吸在一起了！快按下紅色的<strong>「開啟 X 光透視鏡」</strong>，看看裡面有幾處發紅的貼合面！", "success");
+        renderTask5B();
+      };
+
+      window.toggleXray5B = () => {
+        xrayOn = !xrayOn;
+        AudioEngine.play("xray");
+        outerMats.forEach(m => {
+          m.opacity = xrayOn ? 0.22 : 1.0;
+          m.needsUpdate = true;
+        });
+        document.getElementById("btn-xray-5b").textContent = xrayOn ? "👁️ 關閉 X 光透視鏡" : "🔍 開啟 X 光透視鏡";
+        if (xrayOn) {
+          setMascotDialogue(subTask === 1
+            ? "X 光啟動！中間 1 處接縫遮住了左右<strong>「2 個」</strong> 2×1 cm 的面，總表面積減少了多少 cm²？"
+            : "X 光啟動！6 塊積木排成一排共有 <strong>5 處接縫</strong>，每處遮住 2 個面（共 10 個面），總表面積減少了多少 cm²？", "success");
+        }
+      };
+
+      function renderTask5B() {
+        const task = document.getElementById("task-container");
+        if (!combined) {
+          task.innerHTML = `
+            <div class="task-title"><span>🧲 積木拼合任務 ${subTask}/2</span><span>步驟 1：拼合</span></div>
+            <div class="task-desc">請先點擊左側藍圖下方的「磁力拼合積木」按鈕，觀察積木接觸面的變化。</div>
+          `;
+        } else {
+          task.innerHTML = `
+            <div class="task-title"><span>🔍 計算減少的表面積</span><span>${subTask === 1 ? "品睿：2 塊 4×2×1 cm 拼合" : "奇奇：6 塊邊長 2 cm 正方體拼合"}</span></div>
+            <div class="task-desc">${subTask === 1
+              ? "接排處有 <strong>2 個</strong> 2×1 cm 的面貼合在一起，拼合後總表面積<strong>減少了多少 cm²</strong>？"
+              : "5 處接縫共遮住了 <strong>10 個</strong> 2×2 cm 的正方形面，總表面積<strong>減少了多少 cm²</strong>？"}</div>
+            ${buildNumpadHTML("cm²", "完成最終挑戰")}
+          `;
+        }
+      }
+      renderTask5B();
+
+      window.onNumpadConfirm = () => {
+        if (!combined) return;
+        const val = parseInt(state.inputBuffer, 10);
+        if (isNaN(val)) return;
+        state.attemptsTotal++;
+        const elapsed = performance.now() - state.itemStartTime;
+        const targetAns = subTask === 1 ? 4 : 40;
+        const halfAns = subTask === 1 ? 2 : 20;
+
+        if (val === targetAns) {
+          addScore(150);
+          logAttempt({ phase: "g-5", item: `g5B_combine_${subTask}`, topic: "目標2_切割與拼合變化", choice: val, correct: true, ms: elapsed, miscon: "none" });
+          if (subTask === 1) {
+            AudioEngine.play("correct");
+            triggerPopFX("✨ 減少 4 cm²！答對了！");
+            setMascotDialogue("太厲害了！2 × 1 × 2 = 4 cm²（甲排法減少最少，所以表面積最大）！現在挑戰奇奇的 6 塊正方體拼合！", "success");
+            setTimeout(() => setupLevel5B(2), 1000);
+          } else {
+            setMascotDialogue("恭喜你成為「首席幾何製圖大師」！所有 5 大藍圖關卡全部通關！現在來完成最後 10 題出師後測吧！", "success");
+            completeLevel(5, () => startQuizPhase("post"));
+          }
+        } else {
+          state.combo = 0;
+          AudioEngine.play("wrong");
+          const miscon = val === halfAns ? "single_face_only" : (val === 0 ? "area_unchanged" : "calc_error");
+          logAttempt({ phase: "g-5", item: `g5B_combine_${subTask}`, topic: "目標2_切割與拼合變化", choice: val, correct: false, ms: elapsed, miscon });
+          setMascotDialogue(
+            val === halfAns
+              ? "⚠️ 每一處貼合會同時遮住兩塊積木各 1 個面（共 2 個面），記得要「× 2」喔！"
+              : subTask === 1
+                ? "💡 貼合面是 2 × 1 = 2 cm²，遮住 2 個面，所以減少 2 × 2 = 4 cm²！"
+                : "💡 每處接縫減少 2×2×2 = 8 cm²，5 處接縫共減少 8 × 5 = ？",
+            "error"
+          );
+        }
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+     * 觸控數字鍵盤產生器與提示系統
+     * ----------------------------------------------------------------------- */
+    function buildNumpadHTML(unit, confirmText) {
+      return `
+        <div class="calc-input-row">
+          <div class="calc-display">
+            <span id="calc-val-text">${state.inputBuffer || "0"}</span>
+            <span style="font-size:14px;color:var(--ink-blue);">${unit}</span>
+          </div>
+          <button class="btn btn-primary" onclick="onNumpadConfirm()">✔️ ${confirmText}</button>
+        </div>
+        <div class="numpad-grid">
+          ${[1,2,3,4,5,6,7,8,9,0].map(n => `<button class="num-key" onclick="pressNumKey('${n}')">${n}</button>`).join("")}
+          <button class="num-key key-del" onclick="pressNumKey('C')">清除</button>
+          <button class="num-key key-ok" onclick="onNumpadConfirm()">送出</button>
+        </div>
+      `;
+    }
+
+    function pressNumKey(k) {
+      AudioEngine.play("click");
+      if (k === "C") {
+        state.inputBuffer = "";
+      } else if (state.inputBuffer.length < 5) {
+        state.inputBuffer += k;
+      }
+      const el = document.getElementById("calc-val-text");
+      if (el) el.textContent = state.inputBuffer || "0";
+    }
+
+    function useHint() {
+      if (state.hintsLeft <= 0) return;
+      state.hintsLeft--;
+      state.hintsUsed++;
+      AudioEngine.play("click");
+      document.getElementById("hint-count").textContent = state.hintsLeft;
+      if (state.hintsLeft === 0) document.getElementById("btn-hint").disabled = true;
+
+      const hintMap = {
+        "g-1": "💡 藍圖提示：長方體展開圖中，<strong>上下面 (6×5)</strong>、<strong>前後面 (6×3)</strong>、<strong>左右面 (5×3)</strong> 各是一組相對面，請用 3 種不同色票分別標記這 3 組！",
+        "g-2": "💡 藍圖提示：長方形面積 = 長 × 寬。三種面的面積分別是 6×4=<strong>24</strong>、4×3=<strong>12</strong>、6×3=<strong>18</strong>，總和再 × 2！",
+        "g-3": "💡 藍圖提示：第 1 題上、下 2 個正方形 6×6×2 = 72，側面 4 個長方形 6×10×4 = 240；第 2 題已知 1 個面 100 cm²，正方體有 6 個面！",
+        "g-4": "💡 藍圖提示：第 1 題無蓋水族箱只有 <strong>5 個面</strong>；第 2 題餅乾盒上、下面不貼，只算側面 <strong>4 個長方形</strong>（10×12×4）！",
+        "g-5": "💡 藍圖提示：切一刀多出 <strong>2 個</strong>新切面；拼合 1 處接縫會遮住 <strong>2 個</strong>貼合面（打開 X 光透視鏡就能看清楚紅色接縫）！"
+      };
+      setMascotDialogue(hintMap[state.currentPhase] || "💡 仔細觀察 3D 藍圖的長、寬、高標註喔！");
+    }
+
+    /*************************************************************************
+     * 問卷與結算畫面（CSV 匯出 + Google Apps Script POST）
+     *************************************************************************/
+    function startSurveyPhase() {
+      state.currentPhase = "survey";
+      updateHUD("學習回饋問卷", 98, false);
+      showScreen("screen-survey");
+
+      const container = document.getElementById("survey-items");
+      container.innerHTML = "";
+      QUESTION_BANK.survey.forEach((qText, idx) => {
+        const row = document.createElement("div");
+        row.className = "survey-row";
+        row.innerHTML = `
+          <div class="survey-q">${qText}</div>
+          <div class="likert-group">
+            ${[1, 2, 3, 4, 5].map(score => `
+              <button class="likert-btn ${score === 5 ? "selected" : ""}" onclick="selectLikert(${idx}, ${score}, this)">${score}</button>
+            `).join("")}
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function selectLikert(qIdx, score, btnEl) {
+      AudioEngine.play("click");
+      state.surveyScores[qIdx] = score;
+      btnEl.parentElement.querySelectorAll(".likert-btn").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+    }
+
+    function finishAllAndShowSummary() {
+      AudioEngine.play("correct");
+      state.currentPhase = "end";
+      updateHUD("繪圖師結業結算", 100, false);
+      showScreen("screen-end");
+
+      const totalTimeSec = Math.round((performance.now() - state.startTime) / 1000);
+      const diff = state.postScore - state.preScore;
+      const stars = state.postScore >= 80 && state.score >= 500 ? "⭐⭐⭐" : (state.postScore >= 60 ? "⭐⭐" : "⭐");
+
+      document.getElementById("end-student-title").textContent = `座號 ${state.seat}（${state.group}）`;
+      document.getElementById("end-stars").textContent = stars;
+      document.getElementById("end-pre-score").textContent = `${state.preScore} 分`;
+      document.getElementById("end-post-score").textContent = `${state.postScore} 分`;
+      document.getElementById("end-game-score").textContent = `${state.score} 分`;
+      document.getElementById("end-gain").textContent = `${diff >= 0 ? "+" : ""}${diff} 分`;
+
+      let advice = `總遊玩時間 ${totalTimeSec} 秒，共使用 ${state.hintsUsed} 次藍圖提示。`;
+      if (state.postScore >= 90) {
+        advice += " 🌟 表現超級優異！你已經完全掌握正方體與長方體表面積，以及切割、拼合與缺面應用的核心概念！";
+      } else if (diff > 0) {
+        advice += " 📈 進步非常明顯！建議檢視下方紅筆錯題本，特別留意「切割／拼合要乘以 2」與「缺面容器的面數」細節。";
+      } else {
+        advice += " 💪 繼續加油！計算表面積時，記得先分辨「表面積（外皮總和）」與「體積（長×寬×高）」的不同，並多利用展開圖檢查面數喔！";
+      }
+      document.getElementById("end-advice").textContent = advice;
+
+      const reviewEl = document.getElementById("wrong-review-list");
+      if (state.wrongBook.length === 0) {
+        reviewEl.innerHTML = `<div style="padding:16px;text-align:center;font-weight:800;color:var(--blueprint-indigo);">🎉 太厲害了！全程零錯題，完全沒有任何迷思概念！</div>`;
+      } else {
+        reviewEl.innerHTML = state.wrongBook.map((w, i) => `
+          <div class="review-item">
+            <div><strong>${i + 1}. [${w.phaseLabel}]</strong> ${w.question}</div>
+            <div style="color:var(--correction-red);font-weight:800;">你的作答：${w.userChoice}（${w.misconLabel}）</div>
+            <div style="color:var(--blueprint-indigo);font-weight:800;">正確答案：${w.correctChoice}</div>
+            <div style="color:#334155;">💡 解析：${w.explain}</div>
+          </div>
+        `).join("");
+      }
+
+      postToGoogleAppsScript();
+    }
+
+    function buildStudentPayload() {
+      const totalTimeSec = Math.round((performance.now() - state.startTime) / 1000);
+      const normGain = state.preScore < 100
+        ? Number(((state.postScore - state.preScore) / (100 - state.preScore)).toFixed(3))
+        : 1;
+      const starsCount = state.postScore >= 80 && state.score >= 500 ? 3 : (state.postScore >= 60 ? 2 : 1);
+
+      return {
+        timestamp: new Date().toISOString(),
+        seat: state.seat,
+        group: state.group,
+        pre_score: state.preScore,
+        post_score: state.postScore,
+        normalized_gain: normGain,
+        game_score: state.score,
+        stars: starsCount,
+        total_time_sec: totalTimeSec,
+        g1_time_ms: state.levelTimes["g-1"],
+        g2_time_ms: state.levelTimes["g-2"],
+        g3_time_ms: state.levelTimes["g-3"],
+        g4_time_ms: state.levelTimes["g-4"],
+        g5_time_ms: state.levelTimes["g-5"],
+        attempts_total: state.attemptsTotal,
+        hints_used: state.hintsUsed,
+        pre_answers: state.preAnswers.join(","),
+        post_answers: state.postAnswers.join(","),
+        survey_scores: state.surveyScores.join(","),
+        item_logs: state.itemLogs
+      };
+    }
+
+    async function postToGoogleAppsScript() {
+      const statusEl = document.getElementById("gas-sync-status");
+      if (!GAME_CONFIG.GAS_URL || GAME_CONFIG.GAS_URL.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
+        statusEl.textContent = "ℹ️ 尚未設定 Google Apps Script 網址（目前可直接使用下方按鈕下載 CSV 檔案）。";
+        return;
+      }
+      statusEl.textContent = "⏳ 正在傳送成績至老師的 Google 試算表...";
+      try {
+        await fetch(GAME_CONFIG.GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildStudentPayload())
+        });
+        statusEl.textContent = "✅ 成績與作答紀錄已自動傳送至老師的雲端試算表！";
+        statusEl.style.background = "#FFFBEB";
+        statusEl.style.borderColor = "#F59E0B";
+        statusEl.style.color = "#B45309";
+      } catch (err) {
+        statusEl.textContent = "⚠️ 雲端傳送失敗，請點擊「下載學生總表 CSV」手動繳交給老師！";
+        statusEl.style.background = "#FEF2F2";
+        statusEl.style.borderColor = "#DC2626";
+        statusEl.style.color = "#DC2626";
+      }
+    }
+
+    function downloadStudentSummaryCSV() {
+      const p = buildStudentPayload();
+      const headers = [
+        "timestamp", "seat", "group", "pre_score", "post_score", "normalized_gain",
+        "game_score", "stars", "total_time_sec", "g1_time_ms", "g2_time_ms",
+        "g3_time_ms", "g4_time_ms", "g5_time_ms", "attempts_total", "hints_used",
+        "pre_q1", "pre_q2", "pre_q3", "pre_q4", "pre_q5", "pre_q6", "pre_q7", "pre_q8", "pre_q9", "pre_q10",
+        "post_q1", "post_q2", "post_q3", "post_q4", "post_q5", "post_q6", "post_q7", "post_q8", "post_q9", "post_q10",
+        "survey_1", "survey_2", "survey_3", "survey_4", "survey_5"
+      ];
+      const row = [
+        p.timestamp, p.seat, p.group, p.pre_score, p.post_score, p.normalized_gain,
+        p.game_score, p.stars, p.total_time_sec, p.g1_time_ms, p.g2_time_ms,
+        p.g3_time_ms, p.g4_time_ms, p.g5_time_ms, p.attempts_total, p.hints_used,
+        ...state.preAnswers,
+        ...state.postAnswers,
+        ...state.surveyScores
+      ];
+      triggerCSVDownload(`表面積學習成效_座號${state.seat}.csv`, [headers, row]);
+    }
+
+    function downloadDetailedLogsCSV() {
+      const headers = ["seat", "phase", "item", "topic", "choice", "correct", "ms", "miscon"];
+      const rows = state.itemLogs.map(r => [
+        r.seat, r.phase, r.item, r.topic, `"${r.choice.replace(/"/g, '""')}"`, r.correct, r.ms, r.miscon
+      ]);
+      triggerCSVDownload(`表面積逐題明細_座號${state.seat}.csv`, [headers, ...rows]);
+    }
+
+    function triggerCSVDownload(filename, rows) {
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
