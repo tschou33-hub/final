@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>奇幻幾何包裝工坊｜正方體與長方體的表面積</title>
+  <title>奇幻幾何包裝工坊｜國小五年級表面積（課本同步版）</title>
   <!-- 思源黑體 Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -396,9 +396,9 @@
     }
 
     .quiz-question {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text-main);
     }
 
@@ -415,7 +415,7 @@
       border: 2.5px solid #CBD5E1;
       background: #F8FAFC;
       color: var(--text-main);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
@@ -530,7 +530,7 @@
     }
 
     .fx-pop {
-      font-size: 46px;
+      font-size: 44px;
       font-weight: 900;
       color: #F59E0B;
       text-shadow: 0 4px 0 #78350F, 0 0 20px rgba(255,255,255,0.95);
@@ -884,7 +884,6 @@
       <!-- 1. 開始畫面 -->
       <section id="screen-start" class="screen active">
         <div class="start-hero">
-          <!-- 扁平向量主角：方塊比比 SVG -->
           <svg width="130" height="130" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="25" y="32" width="90" height="78" rx="18" fill="#2563EB" stroke="#1E3A8A" stroke-width="4"/>
             <rect x="35" y="16" width="70" height="22" rx="10" fill="#F59E0B" stroke="#B45309" stroke-width="3"/>
@@ -897,11 +896,11 @@
             <path d="M38 76 L102 76 L96 112 L44 112 Z" fill="#F59E0B" opacity="0.9"/>
             <rect x="62" y="88" width="16" height="14" rx="3" fill="#FFFBEB"/>
           </svg>
-          <div class="hero-subtitle">國小五年級數學｜正方體與長方體的表面積</div>
+          <div class="hero-subtitle">國小五年級數學（下）｜第 7 單元 表面積</div>
           <h1 class="hero-title">奇幻幾何包裝工坊</h1>
           <div class="hero-desc">
-            嗨！我是幾何小工匠<strong>「方塊比比」</strong>！歡迎來到包裝工坊當學徒！<br/>
-            你要學會<strong>展開圖配對、逐面塗裝、3D 旋轉偵探、無蓋水族箱</strong>，還要拿著<strong>電鋸與 X 光透視鏡</strong>找出切割與拼合時表面積增減的秘密！
+            嗨！我是幾何小工匠<strong>「方塊比比」</strong>！今天要和課本裡的奇奇、妮妮、妙妙與豆豆一起挑戰包裝工坊！<br/>
+            從<strong>展開圖相對面貼色紙、宇翔的算式訂正、餅乾盒貼一圈商標紙</strong>，到<strong>妙妙電鋸切木塊</strong>與<strong>品睿磁力積木拼合</strong>，一起成為表面積大師吧！
           </div>
         </div>
 
@@ -1043,227 +1042,228 @@
 
   <script>
     /*************************************************************************
-     * 【教師設定區】Google Apps Script 網址與完整題庫 JSON（可直接修改）
+     * 【教師設定區】Google Apps Script 網址與課本同步題庫 JSON（可直接修改）
      *************************************************************************/
     const GAME_CONFIG = {
       // 請將下方網址替換為您部署完成的 Google Apps Script Web App 網址
-      GAS_URL: "https://script.google.com/macros/s/AKfycbx-Tsm_Qw4kAolmMlXD1CnhM6B9cXVIv1EhohjAabX7a9j6aKGxjgu1zAbwk1hfDEQN/exec",
+      GAS_URL: "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec",
       MAX_HINTS: 3
     };
 
     const QUESTION_BANK = {
-      // 前測（10 題：涵蓋學習目標 1、2、3）
+      // 前測（10 題：緊扣康軒 5 下第 7 單元課本例題與練習百分百）
       preTest: [
         {
           id: "pre_1",
           goal: "目標1_表面積意義與計算",
           type: "tf",
-          q: "【是非題】正方體的 6 個面都是大小完全相同的正方形，所以只要算出 1 個面的面積再乘以 6 就是表面積。",
+          q: "【是非題】奇奇把正方體紙盒沿著邊剪開，展開圖是由 6 個全等的正方形面組合而成的。",
           options: ["⭕ 正確", "❌ 錯誤"],
           answer: 0,
           misconMap: { 1: "cube_face_miscon" },
-          explain: "正方體 6 個面全等，表面積 = 邊長 × 邊長 × 6。"
+          explain: "正確！正方體有 6 個大小完全相同的正方形面，6 個面的面積總和就是表面積。"
         },
         {
           id: "pre_2",
           goal: "目標1_表面積意義與計算",
-          type: "mc",
-          q: "一個長 5 cm、寬 4 cm、高 3 cm 的長方體，它的表面積是多少平方公分？",
-          options: ["94 平方公分", "60 平方公分", "47 平方公分", "12 平方公分"],
-          answer: 0,
-          misconMap: { 1: "volume_confusion", 2: "forgot_times_2", 3: "single_face_only" },
-          explain: "表面積 = (5×4 + 4×3 + 5×3) × 2 = (20 + 12 + 15) × 2 = 47 × 2 = 94 平方公分。60 是體積喔！"
+          type: "tf",
+          q: "【是非題】每邊長 5 公分的正方體，它的表面積可以列式成「5 × 5 × 5」。",
+          options: ["⭕ 正確", "❌ 錯誤"],
+          answer: 1,
+          misconMap: { 0: "volume_confusion" },
+          explain: "錯誤！「5 × 5 × 5」算出來的是正方體體積（125 立方公分）；正方體有 6 個面，表面積應列式成「5 × 5 × 6 = 150 平方公分」。"
         },
         {
           id: "pre_3",
           goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "邊長 4 cm 的正方體，它的表面積是多少平方公分？",
-          options: ["64 平方公分", "96 平方公分", "16 平方公分", "48 平方公分"],
-          answer: 1,
-          misconMap: { 0: "volume_confusion", 2: "single_face_only", 3: "forgot_times_2" },
-          explain: "正方體表面積 = 4 × 4 × 6 = 96 平方公分（64 是體積 4×4×4）。"
+          q: "有一個正方體盒子，它的每個面的面積都是 100 平方公分，這個正方體盒子的表面積是幾平方公分？",
+          options: ["600 平方公分", "1000 平方公分", "400 平方公分", "100 平方公分"],
+          answer: 0,
+          misconMap: { 1: "volume_confusion", 2: "face_count_miscon", 3: "single_face_only" },
+          explain: "正方體有 6 個全等的面，已知 1 個面是 100 平方公分，表面積 = 100 × 6 = 600 平方公分。"
         },
         {
           id: "pre_4",
           goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "在長方體的展開圖中，互相平行的「相對面」有什麼特徵？",
-          options: ["形狀大小完全相同，且在展開圖中不相鄰", "一定會相鄰在同一條邊上", "面積大小都不一樣", "只有 2 組長方形，合計 4 個面"],
-          answer: 0,
-          misconMap: { 1: "net_adjacent_miscon", 2: "opposite_unequal_miscon", 3: "face_count_miscon" },
-          explain: "長方體有 3 組相對面（共 6 個面），相對面完全全等，摺起來時位於對面、不會相鄰。"
+          q: "豆豆在長 6 公分、寬 5 公分、高 3 公分的長方體相對的面貼上相同顏色的色紙，這個長方體的表面積是多少平方公分？",
+          options: ["90 平方公分", "63 平方公分", "126 平方公分", "30 平方公分"],
+          answer: 2,
+          misconMap: { 0: "volume_confusion", 1: "forgot_times_2", 3: "single_face_only" },
+          explain: "表面積 = (6×5 + 5×3 + 6×3) × 2 = (30 + 15 + 18) × 2 = 63 × 2 = 126 平方公分（90 是體積喔！）。"
         },
         {
           id: "pre_5",
-          goal: "目標3_缺面生活應用",
+          goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "一個「無蓋」的正方體紙盒，邊長是 5 cm，製作這個紙盒至少需要多少平方公分的紙板？",
-          options: ["150 平方公分", "125 平方公分", "100 平方公分", "25 平方公分"],
-          answer: 1,
-          misconMap: { 0: "included_lid", 2: "missing_bottom", 3: "single_face_only" },
-          explain: "無蓋正方體只有 5 個面，所以面積 = 5 × 5 × 5 = 125 平方公分。"
+          q: "宇翔計算長 6 公分、寬 4 公分、高 3 公分的長方體表面積時，列式成「6×4 + 4×3 + 6×3 = 54」。請問他還需要哪一個步驟才能算出正確答案？",
+          options: ["再乘以 2（得到 108 平方公分）", "再乘以 3（得到 162 平方公分）", "再除以 2（得到 27 平方公分）", "不用改，54 平方公分就是答案"],
+          answer: 0,
+          misconMap: { 1: "calc_error", 2: "calc_error", 3: "forgot_times_2" },
+          explain: "宇翔只算了上、右、前 3 個面的面積和（54），長方體有 3 組相等的相對面，必須再「× 2」才是 6 個面的表面積（108 平方公分）。"
         },
         {
           id: "pre_6",
-          goal: "目標3_缺面生活應用",
+          goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "長 10 cm、寬 6 cm、高 4 cm 的「無蓋」長方體玻璃魚缸，外圍玻璃總面積是多少平方公分？",
-          options: ["248 平方公分", "240 平方公分", "188 平方公分", "124 平方公分"],
-          answer: 2,
-          misconMap: { 0: "included_lid", 1: "volume_confusion", 3: "forgot_times_2" },
-          explain: "無蓋魚缸只有 1 個底面（10×6=60）加上前後左右 4 個側面（(10×4+6×4)×2=128），共 60 + 128 = 188 平方公分。"
+          q: "詠安有一個長和寬都是 5 公分、高是 8 公分的長方體紙箱，他要將紙箱「全部的表面」塗色，塗色面積至少有多少平方公分？",
+          options: ["200 平方公分", "210 平方公分", "185 平方公分", "105 平方公分"],
+          answer: 1,
+          misconMap: { 0: "volume_confusion", 2: "included_lid", 3: "forgot_times_2" },
+          explain: "上、下 2 個正方形面積 = 5×5×2 = 50；側面 4 個相同長方形面積 = 5×8×4 = 160；總表面積 = 50 + 160 = 210 平方公分。"
         },
         {
           id: "pre_7",
-          goal: "目標2_切割與拼合變化",
-          type: "tf",
-          q: "【是非題】把一個長方體木塊用電鋸切開成兩塊後，這兩塊木塊的表面積總和會和原本一模一樣。",
-          options: ["⭕ 正確", "❌ 錯誤"],
+          goal: "目標3_缺面生活應用",
+          type: "mc",
+          q: "有一個長方體餅乾盒，它的長和寬都是 10 公分、高是 12 公分。如果要圍著它貼滿一圈商標紙（上、下面不貼），這張商標紙的面積至少是多少平方公分？",
+          options: ["680 平方公分", "480 平方公分", "1200 平方公分", "240 平方公分"],
           answer: 1,
-          misconMap: { 0: "area_unchanged" },
-          explain: "錯誤！切開一刀會多出 2 個新的切面，所以總表面積會「增加」。"
+          misconMap: { 0: "included_lid", 2: "volume_confusion", 3: "forgot_times_2" },
+          explain: "上、下面不貼，只需要計算側面 4 個相同的長方形：10 × 12 × 4 = 480 平方公分。"
         },
         {
           id: "pre_8",
           goal: "目標2_切割與拼合變化",
           type: "mc",
-          q: "把一個長 6 cm、寬 4 cm、高 3 cm 的長方體垂直切一刀（切面為 4×3 cm），切開後的總表面積比原本增加了多少平方公分？",
-          options: ["12 平方公分", "24 平方公分", "0 平方公分", "72 平方公分"],
-          answer: 1,
-          misconMap: { 0: "single_face_only", 2: "area_unchanged", 3: "volume_confusion" },
-          explain: "切一刀會同時產生左右 2 個 4×3 cm 的新切面，因此增加 4 × 3 × 2 = 24 平方公分。"
+          q: "妙妙把一個長 10 公分、寬 8 公分、高 3 公分的長方體木塊，從中間橫切鋸一刀分成兩塊相同的長方體（多出 2 個長 10 公分、寬 8 公分的面），表面積比原來增加多少平方公分？",
+          options: ["80 平方公分", "0 平方公分", "160 平方公分", "240 平方公分"],
+          answer: 2,
+          misconMap: { 0: "single_face_only", 1: "area_unchanged", 3: "volume_confusion" },
+          explain: "鋸開一刀會多出上下 2 個 10×8 公分的長方形切面，因此增加 10 × 8 × 2 = 160 平方公分。"
         },
         {
           id: "pre_9",
           goal: "目標2_切割與拼合變化",
           type: "mc",
-          q: "將 2 個邊長 3 cm 的正方體積木拼在一起形成一個長方體，拼合後的表面積比原本兩個分開時減少了多少平方公分？",
-          options: ["9 平方公分", "0 平方公分", "18 平方公分", "54 平方公分"],
-          answer: 2,
-          misconMap: { 0: "single_face_only", 1: "area_unchanged", 3: "volume_confusion" },
-          explain: "兩個正方體貼合時會互相遮住 2 個正方形面，減少 3 × 3 × 2 = 18 平方公分。"
+          q: "品睿有 2 塊長 4 公分、寬 2 公分、高 1 公分的長方體積木，他把 2 塊積木排在一起時，表面積會有什麼變化？",
+          options: ["接排的地方有 2 個面貼合在一起，總表面積會變小", "總表面積和原本 2 塊分開時一樣大", "接排的地方多出 2 個面，總表面積會變大", "體積變大，所以表面積也變大"],
+          answer: 0,
+          misconMap: { 1: "area_unchanged", 2: "cut_combine_reverse", 3: "volume_confusion" },
+          explain: "把 2 塊積木排在一起時，接排的地方有 2 個面貼合被遮住，所以總表面積會比原本 2 塊分開時小。"
         },
         {
           id: "pre_10",
           goal: "目標2_切割與拼合變化",
           type: "mc",
-          q: "把 3 個邊長 2 cm 的正方體排成一排拼成長方體，總共被遮住了幾個面？",
-          options: ["2 個面", "3 個面", "4 個面", "6 個面"],
-          answer: 2,
-          misconMap: { 0: "single_face_only", 1: "joint_count_only", 3: "overcount_faces" },
-          explain: "3 個積木排成一排有 2 處接縫，每處接縫遮住 2 個面，共遮住 2 × 2 = 4 個面。"
+          q: "奇奇用 6 個邊長 2 公分的正方體積木，排成一排長方體（共有 5 處接縫），表面積比原本 6 個正方體分開時減少了多少平方公分？",
+          options: ["20 平方公分", "40 平方公分", "48 平方公分", "0 平方公分"],
+          answer: 1,
+          misconMap: { 0: "single_face_only", 2: "volume_confusion", 3: "area_unchanged" },
+          explain: "每處接縫遮住 2 個面（2×2×2 = 8 平方公分），5 處接縫共減少 8 × 5 = 40 平方公分。"
         }
       ],
 
-      // 後測（10 題：平行題設計，對應相同學習目標與難度）
+      // 後測（10 題：對應課本「做做看」、「類似題」與「練習百分百」平行題）
       postTest: [
         {
           id: "post_1",
           goal: "目標1_表面積意義與計算",
           type: "tf",
-          q: "【是非題】長方體中，相對的兩個面面積一定相等，所以 6 個面可以分成 3 組相等的長方形。",
+          q: "【是非題】有一個長方體，它的長、寬、高都不一樣長，這個長方體的 6 個面中，有 3 組不同的長方形（相對的面全等）。",
           options: ["⭕ 正確", "❌ 錯誤"],
           answer: 0,
           misconMap: { 1: "opposite_unequal_miscon" },
-          explain: "正確！長方體有上下面、前後面、左右面共 3 組全等的相對面。"
+          explain: "正確！長、寬、高都不同的長方體，有上下面、左右面、前後面共 3 組全等的長方形。"
         },
         {
           id: "post_2",
           goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "一個長 6 cm、寬 5 cm、高 2 cm 的長方體，它的表面積是多少平方公分？",
-          options: ["60 平方公分", "104 平方公分", "52 平方公分", "30 平方公分"],
+          q: "有一個正方體禮盒，每邊長 9 公分，它的表面積是多少平方公分？",
+          options: ["729 平方公分", "486 平方公分", "81 平方公分", "324 平方公分"],
           answer: 1,
-          misconMap: { 0: "volume_confusion", 2: "forgot_times_2", 3: "single_face_only" },
-          explain: "表面積 = (6×5 + 5×2 + 6×2) × 2 = (30 + 10 + 12) × 2 = 52 × 2 = 104 平方公分。"
+          misconMap: { 0: "volume_confusion", 2: "single_face_only", 3: "face_count_miscon" },
+          explain: "正方體表面積 = 邊長 × 邊長 × 6 = 9 × 9 × 6 = 486 平方公分（729 是體積 9×9×9）。"
         },
         {
           id: "post_3",
           goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "邊長 5 cm 的正方體禮盒，它的表面積是多少平方公分？",
-          options: ["150 平方公分", "125 平方公分", "25 平方公分", "75 平方公分"],
+          q: "有一個正方體積木，它的每個面的面積都是 81 平方公分，這個正方體的表面積是幾平方公分？",
+          options: ["486 平方公分", "729 平方公分", "81 平方公分", "324 平方公分"],
           answer: 0,
-          misconMap: { 1: "volume_confusion", 2: "single_face_only", 3: "forgot_times_2" },
-          explain: "正方體表面積 = 5 × 5 × 6 = 150 平方公分（125 是體積 5×5×5）。"
+          misconMap: { 1: "volume_confusion", 2: "single_face_only", 3: "face_count_miscon" },
+          explain: "已知 1 個正方形面的面積是 81 平方公分，6 個面的總和 = 81 × 6 = 486 平方公分。"
         },
         {
           id: "post_4",
           goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "小華計算長方體表面積時，只把「上面、前面、右面」的面積加起來就當成答案，他忘記了哪一個步驟？",
-          options: ["乘以 2（把相對的另外 3 個面算進去）", "乘以 3", "除以 2", "再加上長×寬×高"],
-          answer: 0,
-          misconMap: { 1: "calc_error", 2: "calc_error", 3: "volume_confusion" },
-          explain: "只算看得到的 3 個面只有一半的表面積，必須「乘以 2」才包含下面、後面與左面。"
+          q: "一個長 7 公分、寬 4 公分、高 1 公分的長方體，它的表面積是多少平方公分？",
+          options: ["28 平方公分", "39 平方公分", "78 平方公分", "56 平方公分"],
+          answer: 2,
+          misconMap: { 0: "volume_confusion", 1: "forgot_times_2", 3: "calc_error" },
+          explain: "表面積 = (7×4 + 4×1 + 7×1) × 2 = (28 + 4 + 7) × 2 = 39 × 2 = 78 平方公分。"
         },
         {
           id: "post_5",
-          goal: "目標3_缺面生活應用",
+          goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "一個「無蓋」的正方體木箱，邊長是 6 cm，這個木箱的表面積是多少平方公分？",
-          options: ["216 平方公分", "144 平方公分", "180 平方公分", "36 平方公分"],
+          q: "一個長 4 公分、寬 3 公分、高 7 公分的長方體紙盒，它的表面積是多少平方公分？",
+          options: ["84 平方公分", "61 平方公分", "122 平方公分", "98 平方公分"],
           answer: 2,
-          misconMap: { 0: "included_lid", 1: "missing_bottom", 3: "single_face_only" },
-          explain: "無蓋正方體只有 5 個面，面積 = 6 × 6 × 5 = 180 平方公分。"
+          misconMap: { 0: "volume_confusion", 1: "forgot_times_2", 3: "calc_error" },
+          explain: "表面積 = (4×3 + 3×7 + 4×7) × 2 = (12 + 21 + 28) × 2 = 61 × 2 = 122 平方公分。"
         },
         {
           id: "post_6",
-          goal: "目標3_缺面生活應用",
+          goal: "目標1_表面積意義與計算",
           type: "mc",
-          q: "長 8 cm、寬 5 cm、高 4 cm 的「無蓋」長方體收納盒，表面積是多少平方公分？",
-          options: ["184 平方公分", "144 平方公分", "160 平方公分", "92 平方公分"],
+          q: "一個長和寬都是 6 公分、高是 10 公分的長方體，上、下是 2 個正方形，側面是 4 個相同的長方形，它的表面積是幾平方公分？",
+          options: ["360 平方公分", "312 平方公分", "240 平方公分", "156 平方公分"],
           answer: 1,
-          misconMap: { 0: "included_lid", 2: "volume_confusion", 3: "forgot_times_2" },
-          explain: "底面（8×5=40）+ 四周側面（(8×4+5×4)×2=104）= 144 平方公分。"
+          misconMap: { 0: "volume_confusion", 2: "missing_bottom", 3: "forgot_times_2" },
+          explain: "上、下 2 個正方形 = 6×6×2 = 72；側面 4 個長方形 = 6×10×4 = 240；72 + 240 = 312 平方公分。"
         },
         {
           id: "post_7",
-          goal: "目標2_切割與拼合變化",
-          type: "tf",
-          q: "【是非題】把兩塊積木緊緊拼合在一起時，接觸的地方會被遮住 2 個面，所以總表面積會變小。",
-          options: ["⭕ 正確", "❌ 錯誤"],
-          answer: 0,
-          misconMap: { 1: "area_unchanged" },
-          explain: "正確！拼合會使貼合的 2 個面消失在內部，因此總表面積減少。"
+          goal: "目標3_缺面生活應用",
+          type: "mc",
+          q: "一個長和寬都是 8 公分、高是 15 公分的長方體茶葉罐，如果要圍著側面貼滿一圈包裝紙（上、下面不貼），這張包裝紙的面積是多少平方公分？",
+          options: ["608 平方公分", "480 平方公分", "960 平方公分", "240 平方公分"],
+          answer: 1,
+          misconMap: { 0: "included_lid", 2: "volume_confusion", 3: "forgot_times_2" },
+          explain: "上、下面不貼，只算側面 4 個長方形：8 × 15 × 4 = 480 平方公分。"
         },
         {
           id: "post_8",
           goal: "目標2_切割與拼合變化",
           type: "mc",
-          q: "把一個長 8 cm、寬 5 cm、高 2 cm 的長方體切一刀（切面為 5×2 cm），切開後兩塊的表面積總和比原本增加了多少平方公分？",
-          options: ["10 平方公分", "0 平方公分", "20 平方公分", "80 平方公分"],
-          answer: 2,
-          misconMap: { 0: "single_face_only", 1: "area_unchanged", 3: "volume_confusion" },
-          explain: "切開多出 2 個 5×2 cm 的新切面，共增加 5 × 2 × 2 = 20 平方公分。"
+          q: "把一個長 10 公分、寬 8 公分、高 6 公分的長方體從中間鋸一刀，分成兩塊相同的長方體（切面為長 10 公分、寬 6 公分的長方形），鋸開後的表面積會增加或減少多少平方公分？",
+          options: ["增加 60 平方公分", "增加 120 平方公分", "減少 120 平方公分", "不變"],
+          answer: 1,
+          misconMap: { 0: "single_face_only", 2: "cut_combine_reverse", 3: "area_unchanged" },
+          explain: "鋸開會多出 2 個長 10 公分、寬 6 公分的長方形面，所以增加 10 × 6 × 2 = 120 平方公分。"
         },
         {
           id: "post_9",
           goal: "目標2_切割與拼合變化",
           type: "mc",
-          q: "將 2 個邊長 4 cm 的正方體積木拼在一起，拼合後的表面積比原本分開時減少了多少平方公分？",
-          options: ["16 平方公分", "32 平方公分", "0 平方公分", "64 平方公分"],
+          q: "品睿把 2 塊長 4 公分、寬 2 公分、高 1 公分的長方體積木，把最大的「4×2 公分」面上下疊在一起，總表面積比原本 2 塊分開時減少了多少平方公分？",
+          options: ["8 平方公分", "16 平方公分", "4 平方公分", "0 平方公分"],
           answer: 1,
-          misconMap: { 0: "single_face_only", 2: "area_unchanged", 3: "volume_confusion" },
-          explain: "貼合處遮住 2 個 4×4 cm 的正方形面，減少 4 × 4 × 2 = 32 平方公分。"
+          misconMap: { 0: "single_face_only", 2: "calc_error", 3: "area_unchanged" },
+          explain: "把 4×2 公分的面上下疊在一起，會遮住 2 個 4×2 公分的面，因此減少 4 × 2 × 2 = 16 平方公分。"
         },
         {
           id: "post_10",
           goal: "目標2_切割與拼合變化",
           type: "mc",
-          q: "把 4 個邊長 2 cm 的正方體排成一排拼成長方體，總共被遮住了幾個面？",
-          options: ["3 個面", "4 個面", "6 個面", "8 個面"],
-          answer: 2,
-          misconMap: { 0: "joint_count_only", 1: "single_face_only", 3: "overcount_faces" },
-          explain: "4 個積木排成一排有 3 處接縫，每處接縫遮住 2 個面，共遮住 3 × 2 = 6 個面。"
+          q: "用 10 個邊長 1 公分的正方體積木，排成長 5 公分、寬 2 公分、高 1 公分的長方體，這個新長方體的表面積是幾平方公分？",
+          options: ["60 平方公分", "34 平方公分", "17 平方公分", "10 平方公分"],
+          answer: 1,
+          misconMap: { 0: "uncombined_total", 2: "forgot_times_2", 3: "volume_confusion" },
+          explain: "新長方體的長 5、寬 2、高 1 公分，表面積 = (5×2 + 2×1 + 5×1) × 2 = (10 + 2 + 5) × 2 = 34 平方公分。"
         }
       ],
 
-      // 5 大互動關卡參數設定
+      // 5 大互動關卡參數設定（完全對應課本第 98–103 頁例題）
       levels: {
         level1: {
-          L: 8, W: 6, H: 4,
+          // 課本 p.98 妙妙與豆豆：長 6 cm、寬 5 cm、高 3 cm 長方體展開圖相對面貼色紙
+          L: 6, W: 5, H: 3,
           colors: [
             { name: "寶石藍", hex: "#2563EB" },
             { name: "琥珀黃", hex: "#F59E0B" },
@@ -1271,34 +1271,59 @@
           ]
         },
         level2: {
-          L: 6, W: 4, H: 3 // 面積分別為 24, 18, 12，總表面積 108
+          // 課本 p.99 宇翔錯誤訂正題：長 6 cm、寬 4 cm、高 3 cm（6×4+4×3+6×3=54，忘記×2，正解 108）
+          L: 6, W: 4, H: 3
         },
         level3: [
-          { type: "cuboid", L: 7, W: 4, H: 5, hiddenEdge: "H", ans: 166 }, // (28+20+35)*2 = 166, vol=140, half=83
-          { type: "cube", L: 6, W: 6, H: 6, hiddenEdge: "all", ans: 216 }     // 6*6*6 = 216, half=108
+          // 課本 p.100 例題 3：底面邊長 6 cm 正方形、高 10 cm 長方體 -> 6×6×2 + 6×10×4 = 312
+          { type: "square_prism", L: 6, W: 6, H: 10, ans: 312 },
+          // 課本 p.97 例題 3：正方體每個面面積都是 100 cm² -> 100×6 = 600
+          { type: "cube_face_area", faceArea: 100, ans: 600 }
         ],
         level4: [
-          { title: "無蓋玻璃水族箱", L: 10, W: 8, H: 5, ans: 260, sixFace: 340, vol: 400 },
-          { title: "無蓋正方體木筆筒", L: 7, W: 7, H: 7, ans: 245, sixFace: 294, vol: 343 }
+          // 題 1：無蓋玻璃水族箱（10×8×5 cm，移除頂面 1 個面 -> 260 cm²）
+          {
+            title: "無蓋玻璃水族箱",
+            desc: "製作無蓋水族箱（沒有頂面），需要幾平方公分的玻璃？",
+            L: 10, W: 8, H: 5,
+            lidsToRemove: ["top"],
+            remainCount: 5,
+            ans: 260,
+            sixFace: 340,
+            vol: 400
+          },
+          // 題 2：課本 p.101 餅乾盒貼一圈商標紙（10×10×12 cm，上、下面不貼 -> 4 個側面 480 cm²）
+          {
+            title: "餅乾盒圍一圈商標紙",
+            desc: "課本 p.101 題型：圍著餅乾盒貼滿一圈商標紙（上、下面不貼），商標紙面積是多少？",
+            L: 10, W: 10, H: 12,
+            lidsToRemove: ["top", "bottom"],
+            remainCount: 4,
+            ans: 480,
+            sixFace: 680,
+            vol: 1200
+          }
         ],
         level5A: {
+          // 課本 p.102 做做看：妙妙把 10×8×3 cm 長方體從中間鋸一刀
           L: 10, W: 8, H: 3,
           cuts: {
-            A: { name: "切法甲（直切）", cutW: 8, cutH: 3, addedArea: 48, singleArea: 24 },
-            B: { name: "切法乙（橫切）", cutW: 10, cutH: 3, addedArea: 60, singleArea: 30 }
+            A: { name: "切法甲（直切左右分開）", cutW: 8, cutH: 3, addedArea: 48, singleArea: 24, axis: "x" },
+            B: { name: "切法乙（橫切上下分開）", cutW: 10, cutH: 8, addedArea: 160, singleArea: 80, axis: "y" }
           }
         },
         level5B: {
-          task1: { L: 4, W: 2, H: 1, hiddenFaces: 2, reducedArea: 4 }, // 貼合 2x1 面 -> 2*1*2 = 4
-          task2: { side: 2, count: 6, hiddenFaces: 10, reducedArea: 40 } // 6 顆正方體排一排 -> 5 接縫*2=10面 -> 10*4=40
+          // 課本 p.103 例題 2 與做做看：品睿 2 塊 4×2×1 cm 積木 & 奇奇 6 個邊長 2 cm 正方體
+          task1: { L: 4, W: 2, H: 1, hiddenFaces: 2, reducedArea: 4 },
+          task2: { side: 2, count: 6, hiddenFaces: 10, reducedArea: 40 }
         }
       },
 
       // 學習回饋問卷（5 題李克特五點量表）
       survey: [
-        "1. 用 3D 旋轉和「攤開展開圖」的功能，能幫我看懂長方體隱藏的面。",
-        "2. 「電鋸切割發光」與「X 光透視鏡」讓我更清楚表面積為什麼會增減。",
-        "3. 答錯時「方塊比比」的提示，能幫我發現自己哪裡算錯。",
+        "1. 用 3D 旋轉和「攤開展開圖」的功能，能幫我看懂長方體相對的兩個面。",
+        "2. 「妙妙電鋸切割」與「X 光透視鏡」讓我更清楚表面積為什麼會增加或減少。",
+        "3. 答錯時「方塊比比」的提示，能幫我發現自己哪裡算錯（例如忘記乘以 2）。",
         "4. 我喜歡這個數學遊戲的畫面風格與點擊拖曳操作方式。",
         "5. 玩完這個遊戲後，我對計算正方體與長方體表面積更有信心了。"
       ]
@@ -1320,8 +1345,7 @@
       attemptsTotal: 0,
       audioEnabled: true,
 
-      // 測驗狀態
-      currentPhase: "start", // start | pre | g-1 | g-2 | g-3 | g-4 | g-5 | post | survey | end
+      currentPhase: "start",
       quizIndex: 0,
       selectedOption: null,
       preScore: 0,
@@ -1329,16 +1353,15 @@
       preAnswers: [],
       postAnswers: [],
 
-      // 關卡時間與狀態
       levelTimes: { "g-1": 0, "g-2": 0, "g-3": 0, "g-4": 0, "g-5": 0 },
-      itemLogs: [], // 逐題紀錄: { seat, phase, item, topic, choice, correct, ms, miscon }
-      wrongBook: [], // 錯題回顧本
+      itemLogs: [],
+      wrongBook: [],
       surveyScores: [5, 5, 5, 5, 5],
       inputBuffer: ""
     };
 
     /*************************************************************************
-     * Web Audio API 音效合成器（無外部音檔依賴，保證有聲）
+     * Web Audio API 音效合成器
      *************************************************************************/
     const AudioEngine = {
       ctx: null,
@@ -1595,9 +1618,11 @@
         volume_confusion: "迷思：誤把「體積（長×寬×高）」當成表面積",
         forgot_times_2: "迷思：只算看得到的 3 個面，忘記「× 2」",
         single_face_only: "迷思：只算了 1 個面（切面或貼合面忘記 × 2）",
-        included_lid: "迷思：無蓋容器多算了 1 個頂面",
+        included_lid: "迷思：缺面容器多算了不需貼紙的頂面或底面",
+        missing_bottom: "迷思：漏算了上下正方形底面",
         area_unchanged: "迷思：誤以為切割或拼合後表面積不變",
-        joint_count_only: "迷思：只數接縫處，忘記每處接縫遮住 2 個面",
+        cut_combine_reverse: "迷思：混淆切割（變大）與拼合（變小）的表面積變化",
+        uncombined_total: "迷思：未扣除拼合後互相遮住的貼合面",
         net_adjacent_miscon: "迷思：展開圖相對面位置判斷錯誤",
         calc_error: "計算或審題疏忽"
       };
@@ -1637,7 +1662,6 @@
       rootGroup = new THREE.Group();
       scene.add(rootGroup);
 
-      // 指標拖曳旋轉與點擊偵測（支援平板觸控與滑鼠）
       const dom = renderer.domElement;
       dom.addEventListener("pointerdown", e => {
         pointerState.down = true;
@@ -1716,7 +1740,6 @@
       }
     }
 
-    // 動態繪製帶尺寸與格線的平面材質
     function createFaceTexture({ bg = "#FFFFFF", border = "#1E3A8A", title = "", sub = "", grid = true }) {
       const canvas = document.createElement("canvas");
       canvas.width = 512;
@@ -1741,14 +1764,14 @@
 
       if (title) {
         ctx.fillStyle = "#0F172A";
-        ctx.font = "900 54px 'Noto Sans TC', sans-serif";
+        ctx.font = "900 50px 'Noto Sans TC', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(title, 256, sub ? 225 : 256);
       }
       if (sub) {
         ctx.fillStyle = "#1D4ED8";
-        ctx.font = "800 38px 'Noto Sans TC', sans-serif";
+        ctx.font = "800 36px 'Noto Sans TC', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(sub, 256, 305);
@@ -1760,7 +1783,7 @@
     }
 
     /*************************************************************************
-     * 5 大關卡核心邏輯
+     * 5 大關卡核心邏輯（課本 p.98 - p.103 同步設計）
      *************************************************************************/
     function startLevel(levelNum) {
       showScreen("screen-game");
@@ -1787,13 +1810,13 @@
     }
 
     /* -----------------------------------------------------------------------
-     * 第 1 關：展開圖配對（3D 鉸鏈攤平 + 3 種高對比顏色配對相對面）
+     * 第 1 關：妙妙與豆豆的展開圖配對（課本 p.98：6×5×3 cm 相對面貼色紙）
      * ----------------------------------------------------------------------- */
     function setupLevel1() {
       state.currentPhase = "g-1";
-      updateHUD("第 1 關：展開圖配對", 10, true);
-      const cfg = QUESTION_BANK.levels.level1;
-      const w = 3.2, h = 1.8, d = 2.4;
+      updateHUD("第 1 關：展開圖相對面配對", 10, true);
+      const cfg = QUESTION_BANK.levels.level1; // 6, 5, 3
+      const w = 3.0, h = 1.6, d = 2.5;
 
       let isUnfolded = false;
       let targetUnfold = 0;
@@ -1801,15 +1824,15 @@
       let selectedColorIdx = 0;
       const faceColors = { top: -1, bottom: -1, front: -1, back: -1, left: -1, right: -1 };
       const faceNames = {
-        top: "上面 (8×6)", bottom: "下面 (8×6)",
-        front: "前面 (8×4)", back: "後面 (8×4)",
-        left: "左面 (6×4)", right: "右面 (6×4)"
+        top: "上面 (6×5)", bottom: "下面 (6×5)",
+        front: "前面 (6×3)", back: "後面 (6×3)",
+        left: "左面 (5×3)", right: "右面 (5×3)"
       };
       const faceMeshes = {};
 
       function makePanel(key, pw, ph, pd, label) {
         const geo = new THREE.BoxGeometry(pw, ph, pd);
-        const tex = createFaceTexture({ bg: "#FFFFFF", title: label, sub: "點擊上色" });
+        const tex = createFaceTexture({ bg: "#FFFFFF", title: label, sub: "點擊貼色紙" });
         const mat = new THREE.MeshLambertMaterial({ map: tex });
         const mesh = new THREE.Mesh(geo, mat);
         mesh.userData = {
@@ -1821,42 +1844,41 @@
         return mesh;
       }
 
-      // 鉸鏈階層結構（支援 3D 盒子與平面展開圖無縫切換）
-      const bottomMesh = makePanel("bottom", w, 0.08, d, "下面 8×6");
+      const bottomMesh = makePanel("bottom", w, 0.08, d, "下面 6×5");
       bottomMesh.position.set(0, -h / 2, 0);
       rootGroup.add(bottomMesh);
 
       const frontHinge = new THREE.Group();
       frontHinge.position.set(0, -h / 2, d / 2);
-      const frontMesh = makePanel("front", w, h, 0.08, "前面 8×4");
+      const frontMesh = makePanel("front", w, h, 0.08, "前面 6×3");
       frontMesh.position.set(0, h / 2, 0);
       frontHinge.add(frontMesh);
       rootGroup.add(frontHinge);
 
       const backHinge = new THREE.Group();
       backHinge.position.set(0, -h / 2, -d / 2);
-      const backMesh = makePanel("back", w, h, 0.08, "後面 8×4");
+      const backMesh = makePanel("back", w, h, 0.08, "後面 6×3");
       backMesh.position.set(0, h / 2, 0);
       backHinge.add(backMesh);
       rootGroup.add(backHinge);
 
       const topHinge = new THREE.Group();
       topHinge.position.set(0, h, 0);
-      const topMesh = makePanel("top", w, 0.08, d, "上面 8×6");
+      const topMesh = makePanel("top", w, 0.08, d, "上面 6×5");
       topMesh.position.set(0, 0, d / 2);
       topHinge.add(topMesh);
       backHinge.add(topHinge);
 
       const leftHinge = new THREE.Group();
       leftHinge.position.set(-w / 2, -h / 2, 0);
-      const leftMesh = makePanel("left", 0.08, h, d, "左面 6×4");
+      const leftMesh = makePanel("left", 0.08, h, d, "左面 5×3");
       leftMesh.position.set(0, h / 2, 0);
       leftHinge.add(leftMesh);
       rootGroup.add(leftHinge);
 
       const rightHinge = new THREE.Group();
       rightHinge.position.set(w / 2, -h / 2, 0);
-      const rightMesh = makePanel("right", 0.08, h, d, "右面 6×4");
+      const rightMesh = makePanel("right", 0.08, h, d, "右面 5×3");
       rightMesh.position.set(0, h / 2, 0);
       rightHinge.add(rightMesh);
       rootGroup.add(rightHinge);
@@ -1883,10 +1905,9 @@
         faceMeshes[key].material.needsUpdate = true;
       }
 
-      // 底部操作鈕（攤平 / 摺疊）
       const actions = document.getElementById("viewport-actions");
       actions.innerHTML = `
-        <button id="btn-toggle-unfold" class="btn btn-primary">📐 點擊攤平為展開圖</button>
+        <button id="btn-toggle-unfold" class="btn btn-primary">📐 攤平為妙妙的展開圖</button>
       `;
       document.getElementById("btn-toggle-unfold").onclick = () => {
         AudioEngine.play("click");
@@ -1895,19 +1916,19 @@
         if (isUnfolded) {
           rootGroup.rotation.set(0.85, 0, 0);
           camera.position.set(0, 6.5, 12.5);
-          document.getElementById("btn-toggle-unfold").textContent = "📦 點擊摺疊回長方體";
+          document.getElementById("btn-toggle-unfold").textContent = "📦 摺疊回長方體";
         } else {
           resetCameraView();
-          document.getElementById("btn-toggle-unfold").textContent = "📐 點擊攤平為展開圖";
+          document.getElementById("btn-toggle-unfold").textContent = "📐 攤平為妙妙的展開圖";
         }
       };
 
-      setMascotDialogue("先按下<strong>「點擊攤平為展開圖」</strong>觀察 6 個面，再用<strong> 3 種顏色</strong>把「相對的兩面」塗成相同顏色！");
+      setMascotDialogue("這是課本第 98 頁豆豆的 <strong>6×5×3 cm 長方體</strong>！先按「攤平為妙妙的展開圖」，再用<strong> 3 種色紙</strong>把「相對的面」貼上相同顏色！");
 
       const task = document.getElementById("task-container");
       task.innerHTML = `
-        <div class="task-title"><span>🎨 任務 1：相對面配對上色</span><span>目標：3 組配對</span></div>
-        <div class="task-desc">1. 選擇下方一種高對比顏色。<br/>2. 點擊 3D 盒子或展開圖上的兩個「相對面」塗上同色（共 3 組不同顏色）。</div>
+        <div class="task-title"><span>🎨 任務 1：相對面貼色紙</span><span>目標：3 組相對面</span></div>
+        <div class="task-desc">1. 選擇下方一種高對比色紙。<br/>2. 點擊展開圖上的「相對兩面」貼同色（上下面 6×5、前後面 6×3、左右面 5×3）。</div>
         <div class="color-palette" id="l1-palette"></div>
         <button class="btn btn-success" style="margin-top:auto;" onclick="verifyLevel1()">✔️ 檢查相對面配對</button>
       `;
@@ -1939,38 +1960,38 @@
         if (allColored && pair1 && pair2 && pair3 && distinct) {
           addScore(100);
           logAttempt({ phase: "g-1", item: "g1_net_pair", topic: "目標1_表面積意義與計算", choice: "3對相對面配對成功", correct: true, ms: elapsed, miscon: "none" });
-          setMascotDialogue("太棒了！<strong>上下面、前後面、左右面</strong>兩兩全等且相對，這就是長方體表面積的秘密！", "success");
+          setMascotDialogue("太棒了！<strong>上下面(6×5)、前後面(6×3)、左右面(5×3)</strong>兩兩全等且相對，這就是長方體展開圖的重點！", "success");
           completeLevel(1, () => startLevel(2));
         } else {
           state.combo = 0;
           AudioEngine.play("wrong");
           logAttempt({ phase: "g-1", item: "g1_net_pair", topic: "目標1_表面積意義與計算", choice: JSON.stringify(faceColors), correct: false, ms: elapsed, miscon: "net_adjacent_miscon" });
           state.wrongBook.push({
-            phaseLabel: "第 1 關（展開圖配對）",
-            question: "將長方體展開圖的 3 組相對面分別塗上 3 種不同顏色",
+            phaseLabel: "第 1 關（課本 p.98 展開圖配對）",
+            question: "將長 6 cm、寬 5 cm、高 3 cm 長方體展開圖的 3 組相對面貼上 3 種不同色紙",
             userChoice: "相對面顏色未成對或重複",
             correctChoice: "上下面同色、前後面同色、左右面同色（共 3 種顏色）",
             misconLabel: "迷思：展開圖相對面位置判斷錯誤",
-            explain: "展開圖中隔一個面、大小完全相同的長方形才是相對面（8×6 配 8×6、8×4 配 8×4、6×4 配 6×4）。"
+            explain: "長方體相對的面全等：上、下面都是 6×5 cm；前、後面都是 6×3 cm；左、右面都是 5×3 cm。"
           });
-          setMascotDialogue("還沒配對成功喔！記得：<strong>大小相同的兩個面才是相對面</strong>（例如上面 8×6 和下面 8×6 要同色），而且 3 組要用不同顏色！", "error");
+          setMascotDialogue("還沒配對成功喔！記得：<strong>長寬一樣的兩個面才是相對面</strong>（例如上面 6×5 和下面 6×5 要貼同色），且 3 組要用不同顏色！", "error");
         }
       };
     }
 
     /* -----------------------------------------------------------------------
-     * 第 2 關：逐面塗裝（點擊單面輸入面積 -> 對面同步上色 + ×2 特效 -> 歸納公式）
+     * 第 2 關：逐面塗裝與宇翔的訂正題（課本 p.99：6×4×3 cm，算一面後對面同步 ×2）
      * ----------------------------------------------------------------------- */
     function setupLevel2() {
       state.currentPhase = "g-2";
-      updateHUD("第 2 關：逐面塗裝", 28, true);
+      updateHUD("第 2 關：逐面塗裝與公式歸納", 28, true);
       const { L, W, H } = QUESTION_BANK.levels.level2; // 6, 4, 3
-      const pw = 3.6, ph = 2.0, pd = 2.6;
+      const pw = 3.4, ph = 1.9, pd = 2.4;
 
       const pairData = {
-        tb: { name: "上／下面", dim: `${L} × ${W}`, area: L * W, color: "#2563EB", done: false },
-        fb: { name: "前／後面", dim: `${L} × ${H}`, area: L * H, color: "#F59E0B", done: false },
-        lr: { name: "左／右面", dim: `${W} × ${H}`, area: W * H, color: "#10B981", done: false }
+        tb: { name: "上／下面 (A)", dim: `${L} × ${W}`, area: L * W, color: "#2563EB", done: false },
+        lr: { name: "左／右面 (B)", dim: `${W} × ${H}`, area: W * H, color: "#10B981", done: false },
+        fb: { name: "前／後面 (C)", dim: `${L} × ${H}`, area: L * H, color: "#F59E0B", done: false }
       };
       let activePairKey = null;
       let formulaStep = false;
@@ -1989,16 +2010,16 @@
         meshes[key] = mesh;
       }
 
-      createSide("top", "tb", pw, 0.08, pd, [0, ph / 2, 0], `上面 (${L}×${W})`);
+      createSide("top", "tb", pw, 0.08, pd, [0, ph / 2, 0], `A 上面 (${L}×${W})`);
       createSide("bottom", "tb", pw, 0.08, pd, [0, -ph / 2, 0], `下面 (${L}×${W})`);
-      createSide("front", "fb", pw, ph, 0.08, [0, 0, pd / 2], `前面 (${L}×${H})`);
-      createSide("back", "fb", pw, ph, 0.08, [0, 0, -pd / 2], `後面 (${L}×${H})`);
       createSide("left", "lr", 0.08, ph, pd, [-pw / 2, 0, 0], `左面 (${W}×${H})`);
-      createSide("right", "lr", 0.08, ph, pd, [pw / 2, 0, 0], `右面 (${W}×${H})`);
+      createSide("right", "lr", 0.08, ph, pd, [pw / 2, 0, 0], `B 右面 (${W}×${H})`);
+      createSide("front", "fb", pw, ph, 0.08, [0, 0, pd / 2], `C 前面 (${L}×${H})`);
+      createSide("back", "fb", pw, ph, 0.08, [0, 0, -pd / 2], `後面 (${L}×${H})`);
 
       Object.values(meshes).forEach(m => rootGroup.add(m));
       document.getElementById("viewport-actions").innerHTML = "";
-      setMascotDialogue(`這個長方體<strong>長 ${L} cm、寬 ${W} cm、高 ${H} cm</strong>。請直接點擊 3D 方塊上的任意一面，計算它的面積！`);
+      setMascotDialogue(`這是課本第 99 頁宇翔算錯的長方體（<strong>長 ${L}、寬 ${W}、高 ${H} cm</strong>）！點擊 3D 方塊上的面，看看為什麼宇翔只算 54 會算錯！`);
 
       function selectPairL2(pairKey) {
         if (formulaStep) return;
@@ -2017,15 +2038,15 @@
         if (!formulaStep) {
           const p = activePairKey ? pairData[activePairKey] : null;
           task.innerHTML = `
-            <div class="task-title"><span>🖌️ 任務 2A：逐面計算與對面同步</span><span>已完成 ${Object.values(pairData).filter(x => x.done).length}/3 組</span></div>
-            <div class="task-desc">${p ? `已選擇：<strong>${p.name}</strong>（長寬為 <strong>${p.dim} cm</strong>），請問<strong>單一面</strong>的面積是多少？` : "👈 請先在左側 3D 方塊上點擊任一白色面！"}</div>
+            <div class="task-title"><span>🖌️ 任務 2A：單面計算 → 對面同步 ×2</span><span>已完成 ${Object.values(pairData).filter(x => x.done).length}/3 組</span></div>
+            <div class="task-desc">${p ? `已選擇：<strong>${p.name}</strong>（邊長 <strong>${p.dim} cm</strong>），請問<strong>單一面</strong>的面積是多少？` : "👈 請先點擊左側 3D 方塊上的 A、B 或 C 面！"}</div>
             ${p ? buildNumpadHTML("cm²", "確認塗裝") : ""}
           `;
         } else {
           task.innerHTML = `
-            <div class="task-title"><span>🧮 任務 2B：歸納表面積公式</span><span>最後一步</span></div>
-            <div class="task-desc">3 組相對面都塗好並自動 <strong>× 2</strong> 了！<br/>表面積 = <strong>(24 + 18 + 12) × 2</strong> = ？</div>
-            ${buildNumpadHTML("cm²", "完成表面積計算")}
+            <div class="task-title"><span>🧮 任務 2B：幫宇翔訂正正確答案</span><span>課本 p.99 做做看</span></div>
+            <div class="task-desc">宇翔只算了 6×4 + 4×3 + 6×3 = <strong>54</strong>，忘了還有對面！<br/>正確表面積 = <strong>(24 + 12 + 18) × 2</strong> = ？</div>
+            ${buildNumpadHTML("cm²", "完成訂正")}
           `;
         }
       }
@@ -2047,7 +2068,6 @@
             triggerPopFX(`✨ 對面同步上色 × 2！`);
             logAttempt({ phase: "g-2", item: `g2_face_${activePairKey}`, topic: "目標1_表面積意義與計算", choice: val, correct: true, ms: elapsed, miscon: "none" });
 
-            // 將該組相對兩面同時上色
             const mapPairs = { tb: ["top", "bottom"], fb: ["front", "back"], lr: ["left", "right"] };
             mapPairs[activePairKey].forEach(sideKey => {
               meshes[sideKey].material.map = createFaceTexture({
@@ -2065,7 +2085,7 @@
 
             if (Object.values(pairData).every(x => x.done)) {
               formulaStep = true;
-              setMascotDialogue("漂亮！每算出一面，對面就同步上色 <strong>× 2</strong>！現在把三種面的面積加起來再 <strong>× 2</strong>，算出總表面積吧！", "success");
+              setMascotDialogue("看見了嗎？每塗一面，對面就同步上色 <strong>× 2</strong>！現在幫宇翔把三種面的面積加起來再 <strong>× 2</strong>！", "success");
             } else {
               setMascotDialogue(`答對了！單面 <strong>${p.area} cm²</strong>，對面同步上色 <strong>× 2</strong>！請繼續點擊下一組面。`, "success");
             }
@@ -2074,14 +2094,13 @@
             state.combo = 0;
             AudioEngine.play("wrong");
             logAttempt({ phase: "g-2", item: `g2_face_${activePairKey}`, topic: "目標1_表面積意義與計算", choice: val, correct: false, ms: elapsed, miscon: "calc_error" });
-            setMascotDialogue(`算錯囉！這個長方形的兩邊是 <strong>${p.dim} cm</strong>，長方形面積 = 長 × 寬，再試一次！`, "error");
+            setMascotDialogue(`算錯囉！這個面的兩邊是 <strong>${p.dim} cm</strong>，長方形面積 = 長 × 寬，再試一次！`, "error");
           }
         } else {
-          // 總表面積 = 108
           if (val === 108) {
             addScore(100);
             logAttempt({ phase: "g-2", item: "g2_total_formula", topic: "目標1_表面積意義與計算", choice: val, correct: true, ms: elapsed, miscon: "none" });
-            setMascotDialogue("太厲害了！你已經掌握<strong>「(長×寬 + 寬×高 + 長×高) × 2」</strong>的核心公式！", "success");
+            setMascotDialogue("訂正成功！<strong>(長×寬 + 寬×高 + 長×高) × 2 = 108 平方公分</strong>，再也不會忘記乘以 2 了！", "success");
             completeLevel(2, () => startLevel(3));
           } else {
             state.combo = 0;
@@ -2090,10 +2109,10 @@
             logAttempt({ phase: "g-2", item: "g2_total_formula", topic: "目標1_表面積意義與計算", choice: val, correct: false, ms: elapsed, miscon });
             setMascotDialogue(
               val === 54
-                ? "⚠️ 54 是 3 個面的和，你忘記「× 2」把對面也算進去了！"
+                ? "⚠️ 54 跟宇翔犯了一樣的錯！只算了 3 個面，忘記「× 2」把對面算進去！"
                 : val === 72
                   ? "⚠️ 6×4×3 = 72 是「體積」不是表面積喔！"
-                  : "💡 先算 24 + 18 + 12 = 54，再算 54 × 2 看看！",
+                  : "💡 先算 24 + 12 + 18 = 54，再算 54 × 2 看看！",
               "error"
             );
           }
@@ -2102,7 +2121,7 @@
     }
 
     /* -----------------------------------------------------------------------
-     * 第 3 關：3D 旋轉偵探（拖曳旋轉找出藏在背面的邊長再計算表面積）
+     * 第 3 關：3D 旋轉偵探（題 1：課本 p.100 特殊長方體 6×6×10；題 2：課本 p.97 單面 100cm² 正方體）
      * ----------------------------------------------------------------------- */
     function setupLevel3(subIdx) {
       state.currentPhase = "g-3";
@@ -2112,46 +2131,48 @@
       state.itemStartTime = performance.now();
 
       const item = QUESTION_BANK.levels.level3[subIdx];
-      const boxGeo = item.type === "cuboid"
-        ? new THREE.BoxGeometry(3.5, 2.5, 2.0)
+      const boxGeo = item.type === "square_prism"
+        ? new THREE.BoxGeometry(2.2, 3.4, 2.2)
         : new THREE.BoxGeometry(2.8, 2.8, 2.8);
 
-      // Six faces: +X(right), -X(left), +Y(top), -Y(bottom), +Z(front), -Z(back)
       let materials;
-      if (item.type === "cuboid") {
+      if (item.type === "square_prism") {
+        // 課本 p.100 例題 3：底面邊長 6 cm 正方形，高 10 cm（藏在背面）
         materials = [
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#EFF6FF", title: "右面", sub: "寬 4 cm" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面線索", sub: "高 = 5 cm" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#EFF6FF", title: "上面", sub: "7 × 4 cm" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#EFF6FF", title: "下面", sub: "7 × 4 cm" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "前面", sub: "長 7 cm / 高 ?" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面線索", sub: "高 = 5 cm" }) })
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#EFF6FF", title: "側面長方形", sub: "寬 6 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面線索", sub: "高 = 10 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#DBEAFE", title: "上面正方形", sub: "6 × 6 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#DBEAFE", title: "下面正方形", sub: "6 × 6 cm" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "前面長方形", sub: "寬 6 cm / 高 ?" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面線索", sub: "高 = 10 cm" }) })
         ];
       } else {
+        // 課本 p.97 例題 3：正方體盒子每個面的面積都是 100 平方公分
         materials = [
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體", sub: "邊長 = ? cm" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面線索", sub: "邊長 = 6 cm" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體", sub: "6 個面全等" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體", sub: "6 個面全等" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體", sub: "邊長 = ? cm" }) }),
-          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面線索", sub: "邊長 = 6 cm" }) })
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體盒子", sub: "6 個全等正方形" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面標籤", sub: "1 個面 = 100 cm²" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體盒子", sub: "上面" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體盒子", sub: "下面" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FFFFFF", title: "正方體盒子", sub: "單面面積 = ? cm²" }) }),
+          new THREE.MeshLambertMaterial({ map: createFaceTexture({ bg: "#FEF3C7", border: "#D97706", title: "🔍 背面標籤", sub: "1 個面 = 100 cm²" }) })
         ];
       }
 
       const cube = new THREE.Mesh(boxGeo, materials);
       rootGroup.add(cube);
-      // 初始角度刻意把背面線索藏在後方
       rootGroup.rotation.set(0.22, -0.35, 0);
 
       document.getElementById("viewport-actions").innerHTML = "";
-      setMascotDialogue("偵探任務啟動！有一個邊長藏在<strong>方塊背面</strong>，快用手指或滑鼠<strong>按住拖曳旋轉</strong>找出它，再算出總表面積！");
+      setMascotDialogue(subIdx === 0
+        ? "這是課本第 100 頁的長方體！上、下是邊長 6 cm 的正方形，請<strong>拖曳旋轉方塊</strong>找出背面的「高」，算出總表面積！"
+        : "這是課本第 97 頁的正方體盒子！快<strong>拖曳旋轉到背面</strong>查看「單一面的面積」，再算出整個盒子的表面積！");
 
       const task = document.getElementById("task-container");
       task.innerHTML = `
         <div class="task-title"><span>🕵️ 偵探任務 ${subIdx + 1}/2</span><span>拖曳旋轉找線索</span></div>
-        <div class="task-desc">${item.type === "cuboid"
-          ? "已知長 7 cm、寬 4 cm，請旋轉 3D 長方體找出背面的「高」，並計算<strong>總表面積</strong>："
-          : "這是一個正方體，請旋轉找出背面的「邊長」，並計算<strong>總表面積</strong>："}</div>
+        <div class="task-desc">${item.type === "square_prism"
+          ? "上、下面為邊長 6 cm 正方形，側面為 4 個相同長方形。旋轉找出背面的「高」，計算<strong>總表面積</strong>："
+          : "旋轉 3D 正方體盒子，查看背面標籤上「每個面的面積」，計算<strong>整個正方體的表面積</strong>："}</div>
         ${buildNumpadHTML("cm²", "提交偵探答案")}
       `;
 
@@ -2167,36 +2188,36 @@
           if (subIdx === 0) {
             AudioEngine.play("correct");
             triggerPopFX("🔍 破案成功！");
-            setMascotDialogue("眼睛真利！高是 5 cm，(7×4 + 4×5 + 7×5)×2 = 166 cm²！接著挑戰第 2 個謎題！", "success");
+            setMascotDialogue("漂亮！6×6×2 + 6×10×4 = 72 + 240 = 312 cm²！接著挑戰第 2 個正方體謎題！", "success");
             setTimeout(() => setupLevel3(1), 1000);
           } else {
-            setMascotDialogue("太神啦！正方體邊長 6 cm，6 × 6 × 6 = 216 cm²！偵探任務全破！", "success");
+            setMascotDialogue("完全正確！每個面 100 cm²，6 個面就是 100 × 6 = 600 cm²！", "success");
             completeLevel(3, () => startLevel(4));
           }
         } else {
           state.combo = 0;
           AudioEngine.play("wrong");
-          // 自動旋轉模型展示背面線索
           rootGroup.rotation.set(0.2, 2.5, 0);
-          const vol = item.L * item.W * item.H;
-          const half = item.ans / 2;
           let miscon = "calc_error";
-          let msg = "💡 再仔細算算看每個面的面積總和喔！我已經幫你把背面轉出來了！";
-          if (val === vol) {
+          let msg = "💡 我已經幫你把背面線索轉出來了，再算算看 6 個面的總和喔！";
+          if (subIdx === 0 && val === 360) {
             miscon = "volume_confusion";
-            msg = "⚠️ 你算成「體積（長×寬×高）」了！表面積是外面 6 個面的面積總和喔！";
-          } else if (val === half) {
+            msg = "⚠️ 6×6×10 = 360 是「體積」不是表面積！要算 2 個正方形 + 4 個長方形喔！";
+          } else if (subIdx === 0 && val === 156) {
             miscon = "forgot_times_2";
-            msg = "⚠️ 你只算了 3 個面（一半）！記得要「× 2」把背面也算進去！";
+            msg = "⚠️ 156 只有一半的面！記得上下有 2 個正方形、側面有 4 個長方形！";
+          } else if (subIdx === 1 && val === 1000) {
+            miscon = "volume_confusion";
+            msg = "⚠️ 正方體只有「6 個面」，不是 10 個面喔！100 × 6 = ？";
           }
           logAttempt({ phase: "g-3", item: `g3_detective_${subIdx + 1}`, topic: "目標1_表面積意義與計算", choice: val, correct: false, ms: elapsed, miscon });
           state.wrongBook.push({
-            phaseLabel: `第 3 關（3D 旋轉偵探 ${subIdx + 1}）`,
-            question: item.type === "cuboid" ? "計算長 7 cm、寬 4 cm、高 5 cm 長方體表面積" : "計算邊長 6 cm 正方體表面積",
+            phaseLabel: `第 3 關（課本例題偵探 ${subIdx + 1}）`,
+            question: subIdx === 0 ? "上、下為邊長 6 cm 正方形、高 10 cm 長方體表面積" : "每個面面積為 100 cm² 的正方體表面積",
             userChoice: `${val} 平方公分`,
             correctChoice: `${item.ans} 平方公分`,
             misconLabel: translateMiscon(miscon),
-            explain: item.type === "cuboid" ? "(7×4 + 4×5 + 7×5) × 2 = 83 × 2 = 166 平方公分" : "6 × 6 × 6 = 216 平方公分"
+            explain: subIdx === 0 ? "6×6×2 + 6×10×4 = 72 + 240 = 312 平方公分" : "正方體有 6 個全等正方形面：100 × 6 = 600 平方公分"
           });
           setMascotDialogue(msg, "error");
         }
@@ -2204,73 +2225,108 @@
     }
 
     /* -----------------------------------------------------------------------
-     * 第 4 關：生活無蓋題（須先點選移除頂面，再算出 5 個面的總面積）
+     * 第 4 關：生活缺面題（題 1：無蓋水族箱 10×8×5；題 2：課本 p.101 餅乾盒貼一圈商標紙 10×10×12）
      * ----------------------------------------------------------------------- */
     function setupLevel4(subIdx) {
       state.currentPhase = "g-4";
-      updateHUD(`第 4 關：生活無蓋題 (${subIdx + 1}/2)`, 65 + subIdx * 8, true);
+      updateHUD(`第 4 關：生活缺面應用 (${subIdx + 1}/2)`, 65 + subIdx * 8, true);
       clear3DScene();
       state.inputBuffer = "";
       state.itemStartTime = performance.now();
 
       const item = QUESTION_BANK.levels.level4[subIdx];
-      let lidRemoved = false;
-      const pw = subIdx === 0 ? 3.8 : 2.8;
-      const ph = subIdx === 0 ? 2.0 : 2.8;
-      const pd = subIdx === 0 ? 3.0 : 2.8;
+      const removedSet = new Set();
+      const pw = subIdx === 0 ? 3.6 : 2.5;
+      const ph = subIdx === 0 ? 1.9 : 3.0;
+      const pd = subIdx === 0 ? 2.9 : 2.5;
 
-      // 5 個主體面
-      const glassMat = new THREE.MeshLambertMaterial({
-        map: createFaceTexture({ bg: subIdx === 0 ? "#E0F2FE" : "#FEF3C7", border: "#0284C7", title: item.title, sub: `${item.L}×${item.W}×${item.H} cm` })
+      const bodyMat = new THREE.MeshLambertMaterial({
+        map: createFaceTexture({
+          bg: subIdx === 0 ? "#E0F2FE" : "#FEF3C7",
+          border: subIdx === 0 ? "#0284C7" : "#D97706",
+          title: item.title,
+          sub: `${item.L}×${item.W}×${item.H} cm`
+        })
       });
-      const bodyGeo = new THREE.BoxGeometry(pw, ph, pd);
-      const bodyMesh = new THREE.Mesh(bodyGeo, glassMat);
+      const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pd), bodyMat);
       rootGroup.add(bodyMesh);
 
-      // 可點擊移除的頂蓋（紅框警示）
-      const lidMat = new THREE.MeshLambertMaterial({
-        map: createFaceTexture({ bg: "#FEE2E2", border: "#EF4444", title: "⚠️ 頂蓋（點我移除）", sub: "無蓋容器不需此面" })
-      });
-      const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.06, 0.14, pd + 0.06), lidMat);
-      lidMesh.position.set(0, ph / 2 + 0.08, 0);
-      lidMesh.userData = {
-        onClick: () => removeLidL4()
-      };
-      clickableMeshes.push(lidMesh);
-      rootGroup.add(lidMesh);
+      const lidMeshes = {};
+      if (item.lidsToRemove.includes("top")) {
+        const topLid = new THREE.Mesh(
+          new THREE.BoxGeometry(pw + 0.06, 0.14, pd + 0.06),
+          new THREE.MeshLambertMaterial({
+            map: createFaceTexture({ bg: "#FEE2E2", border: "#EF4444", title: "⚠️ 頂面（點我移除）", sub: "不需貼紙／無蓋" })
+          })
+        );
+        topLid.position.set(0, ph / 2 + 0.08, 0);
+        topLid.userData = { onClick: () => removeFaceL4("top") };
+        clickableMeshes.push(topLid);
+        lidMeshes.top = topLid;
+        rootGroup.add(topLid);
+      }
 
-      function removeLidL4() {
-        if (lidRemoved) return;
-        lidRemoved = true;
+      if (item.lidsToRemove.includes("bottom")) {
+        const botLid = new THREE.Mesh(
+          new THREE.BoxGeometry(pw + 0.06, 0.14, pd + 0.06),
+          new THREE.MeshLambertMaterial({
+            map: createFaceTexture({ bg: "#FEE2E2", border: "#EF4444", title: "⚠️ 底面（點我移除）", sub: "下面不貼商標紙" })
+          })
+        );
+        botLid.position.set(0, -ph / 2 - 0.08, 0);
+        botLid.userData = { onClick: () => removeFaceL4("bottom") };
+        clickableMeshes.push(botLid);
+        lidMeshes.bottom = botLid;
+        rootGroup.add(botLid);
+      }
+
+      function allLidsRemoved() {
+        return item.lidsToRemove.every(k => removedSet.has(k));
+      }
+
+      function removeFaceL4(key) {
+        if (removedSet.has(key)) return;
+        removedSet.add(key);
         AudioEngine.play("click");
-        triggerPopFX("🗑️ 已移除頂面（剩 5 個面）！");
-        rootGroup.remove(lidMesh);
-        clickableMeshes = [];
-        setMascotDialogue(`很好！頂面已經移除了，現在只剩下<strong> 5 個面</strong>（1 個底面 + 4 個側面），請算出總面積！`, "success");
+        rootGroup.remove(lidMeshes[key]);
+        clickableMeshes = clickableMeshes.filter(m => m !== lidMeshes[key]);
+
+        if (allLidsRemoved()) {
+          triggerPopFX(`🗑️ 移除完成（剩 ${item.remainCount} 個面）！`);
+          setMascotDialogue(subIdx === 0
+            ? "很好！頂面已移除，現在只剩<strong> 5 個面</strong>（1 個底面 + 4 個側面），請算出總面積！"
+            : "太棒了！上、下面都已移除，現在只剩<strong>側面 4 個長方形</strong>（10×12 cm），請算出商標紙面積！", "success");
+        } else {
+          triggerPopFX("🗑️ 已移除 1 面，還剩 1 個紅色面！");
+          setMascotDialogue("已經移除一面了！請<strong>旋轉方塊</strong>把另一面的紅色蓋子也點掉（上、下面都不貼）！");
+        }
         renderTaskL4();
       }
 
-      document.getElementById("viewport-actions").innerHTML = `
-        <button class="btn btn-danger" onclick="removeLidL4()">🗑️ 點擊移除頂面</button>
-      `;
-      window.removeLidL4 = removeLidL4;
+      document.getElementById("viewport-actions").innerHTML = item.lidsToRemove.map(k =>
+        `<button class="btn btn-danger" onclick="removeFaceL4('${k}')">🗑️ 移除${k === "top" ? "頂面" : "底面"}</button>`
+      ).join("");
+      window.removeFaceL4 = removeFaceL4;
 
-      setMascotDialogue(`客戶訂製了一個<strong>「${item.title}」（${item.L}×${item.W}×${item.H} cm）</strong>！請先點擊上方紅色的<strong>頂蓋</strong>將它移除！`);
+      setMascotDialogue(subIdx === 0
+        ? `客戶訂製<strong>「無蓋玻璃水族箱」（10×8×5 cm）</strong>！請先點擊上方紅色的<strong>頂面</strong>將它移除！`
+        : `課本第 101 頁任務：<strong>「長方體餅乾盒」（10×10×12 cm）</strong>圍一圈貼商標紙，<strong>上、下面不貼</strong>！請先移除上、下兩個紅色面！`);
 
       function renderTaskL4() {
         const task = document.getElementById("task-container");
+        const ready = allLidsRemoved();
         task.innerHTML = `
-          <div class="task-title"><span>🐠 ${item.title} (${subIdx + 1}/2)</span><span>面數：${lidRemoved ? "5 面 (無蓋)" : "6 面"}</span></div>
-          <div class="task-desc">${lidRemoved
-            ? `尺寸：長 ${item.L} cm、寬 ${item.W} cm、高 ${item.H} cm。<br/>請計算<strong>無蓋（5 個面）</strong>的總表面積：`
-            : "⚠️ 步驟 1：請先點擊左側 3D 模型頂部的「紅色頂蓋」移除它！"}</div>
-          ${lidRemoved ? buildNumpadHTML("cm²", "確認無蓋表面積") : ""}
+          <div class="task-title"><span>${subIdx === 0 ? "🐠" : "🍪"} ${item.title} (${subIdx + 1}/2)</span><span>計算面數：${ready ? item.remainCount + " 個面" : "請先移除紅面"}</span></div>
+          <div class="task-desc">${ready
+            ? `${item.desc}<br/>尺寸：長 ${item.L} cm、寬 ${item.W} cm、高 ${item.H} cm：`
+            : `⚠️ 步驟 1：請先點擊左側 3D 模型上所有「紅色警示面」（共 ${item.lidsToRemove.length} 個）將它們移除！`}</div>
+          ${ready ? buildNumpadHTML("cm²", "確認面積") : ""}
         `;
       }
       renderTaskL4();
 
       window.onNumpadConfirm = () => {
-        if (!lidRemoved) return;
+        if (!allLidsRemoved()) return;
         const val = parseInt(state.inputBuffer, 10);
         if (isNaN(val)) return;
         state.attemptsTotal++;
@@ -2282,20 +2338,22 @@
           if (subIdx === 0) {
             AudioEngine.play("correct");
             triggerPopFX("✅ 水族箱完成！");
-            setMascotDialogue("計算完全正確！10×8 + (10×5 + 8×5)×2 = 260 cm²！接著製作第 2 個無蓋容器！", "success");
+            setMascotDialogue("計算完全正確！10×8 + (10×5 + 8×5)×2 = 260 cm²！接著挑戰課本第 101 頁的餅乾盒商標紙！", "success");
             setTimeout(() => setupLevel4(1), 1000);
           } else {
-            setMascotDialogue("太棒了！無蓋正方體 7×7×5 = 245 cm²！準備進入最終木工與積木大師關卡！", "success");
+            setMascotDialogue("太棒了！上、下面不貼，側面 4 個長方形 10 × 12 × 4 = 480 cm²！準備進入課本 7-3 切割與拼合挑戰！", "success");
             completeLevel(4, () => startLevel(5));
           }
         } else {
           state.combo = 0;
           AudioEngine.play("wrong");
           let miscon = "calc_error";
-          let msg = "💡 記得「無蓋」只有 1 個底面加上 4 個側面喔！再算一次看看！";
+          let msg = subIdx === 0
+            ? "💡 無蓋只有 1 個底面（10×8）加上 4 個側面，再算一次看看！"
+            : "💡 上、下面不貼，只需要算側面 4 個長 10 cm、寬 12 cm 的長方形喔！";
           if (val === item.sixFace) {
             miscon = "included_lid";
-            msg = "⚠️ 你算成 6 個面的表面積了！無蓋容器沒有頂面，要扣掉最上面那一面喔！";
+            msg = "⚠️ 你算成 6 個面的總表面積了！記得把不貼紙的面扣掉喔！";
           } else if (val === item.vol) {
             miscon = "volume_confusion";
             msg = "⚠️ 這是體積（長×寬×高）不是表面積喔！";
@@ -2303,11 +2361,11 @@
           logAttempt({ phase: "g-4", item: `g4_open_${subIdx + 1}`, topic: "目標3_缺面生活應用", choice: val, correct: false, ms: elapsed, miscon });
           state.wrongBook.push({
             phaseLabel: `第 4 關（${item.title}）`,
-            question: `計算 ${item.title}（${item.L}×${item.W}×${item.H} cm）的無蓋表面積`,
+            question: `${item.title}（${item.L}×${item.W}×${item.H} cm）`,
             userChoice: `${val} 平方公分`,
             correctChoice: `${item.ans} 平方公分`,
             misconLabel: translateMiscon(miscon),
-            explain: subIdx === 0 ? "底面 10×8 + 四周 (10×5 + 8×5)×2 = 80 + 180 = 260 平方公分" : "無蓋正方體共 5 個面：7 × 7 × 5 = 245 平方公分"
+            explain: subIdx === 0 ? "底面 10×8 + 四周 (10×5 + 8×5)×2 = 80 + 180 = 260 平方公分" : "上、下面不貼，側面 4 個相同長方形：10 × 12 × 4 = 480 平方公分"
           });
           setMascotDialogue(msg, "error");
         }
@@ -2315,11 +2373,11 @@
     }
 
     /* -----------------------------------------------------------------------
-     * 第 5A 關：電鋸切割（10×8×3 cm 木塊 甲/乙切法，預測 -> 鋸開彈開 -> 亮黃新切面）
+     * 第 5A 關：妙妙鋸木塊（課本 p.102 做做看：10×8×3 cm 切法甲 8×3×2=48 / 切法乙 10×8×2=160）
      * ----------------------------------------------------------------------- */
     function setupLevel5A(cutKey) {
       state.currentPhase = "g-5";
-      updateHUD(`第 5 關(A)：電鋸切割 (${cutKey === "A" ? "切法甲" : "切法乙"})`, cutKey === "A" ? 80 : 86, true);
+      updateHUD(`第 5 關(A)：妙妙鋸木塊 (${cutKey === "A" ? "切法甲" : "切法乙"})`, cutKey === "A" ? 80 : 86, true);
       clear3DScene();
       state.inputBuffer = "";
       state.itemStartTime = performance.now();
@@ -2330,53 +2388,66 @@
       let sawed = false;
       let gap = 0;
 
-      // 建立左右兩半木塊（切開後沿 X 軸彈開，內側露出發光亮黃色切面）
-      const halfW = 1.9, blockH = 1.4, blockD = 2.6;
+      const fullW = 3.6, fullH = 1.4, fullD = 2.6;
       const woodTex = createFaceTexture({ bg: "#D97706", border: "#78350F", title: "10×8×3 cm", sub: "原木塊" });
       const glowYellowMat = new THREE.MeshBasicMaterial({
         map: createFaceTexture({ bg: "#FEF08A", border: "#EAB308", title: "✨ 新切面", sub: `${cutInfo.cutW}×${cutInfo.cutH} cm` })
       });
       const woodMat = new THREE.MeshLambertMaterial({ map: woodTex });
 
-      // 左半塊：+X 面為新切面
-      const leftMats = [glowYellowMat, woodMat, woodMat, woodMat, woodMat, woodMat];
-      const leftBlock = new THREE.Mesh(new THREE.BoxGeometry(halfW, blockH, blockD), leftMats);
-      leftBlock.position.set(-halfW / 2, 0, 0);
+      let block1, block2, sawPlane;
+      if (cutInfo.axis === "x") {
+        // 切法甲：垂直直切，左右兩塊分開，新切面為 8×3 cm
+        const hw = fullW / 2;
+        block1 = new THREE.Mesh(new THREE.BoxGeometry(hw, fullH, fullD), [glowYellowMat, woodMat, woodMat, woodMat, woodMat, woodMat]);
+        block1.position.set(-hw / 2, 0, 0);
+        block2 = new THREE.Mesh(new THREE.BoxGeometry(hw, fullH, fullD), [woodMat, glowYellowMat, woodMat, woodMat, woodMat, woodMat]);
+        block2.position.set(hw / 2, 0, 0);
+        sawPlane = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, fullH + 0.5, fullD + 0.5),
+          new THREE.MeshBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.7 })
+        );
+      } else {
+        // 切法乙：水平橫切，上下兩塊分開，新切面為 10×8 cm
+        const hh = fullH / 2;
+        block1 = new THREE.Mesh(new THREE.BoxGeometry(fullW, hh, fullD), [woodMat, woodMat, woodMat, glowYellowMat, woodMat, woodMat]);
+        block1.position.set(0, hh / 2, 0);
+        block2 = new THREE.Mesh(new THREE.BoxGeometry(fullW, hh, fullD), [woodMat, woodMat, glowYellowMat, woodMat, woodMat, woodMat]);
+        block2.position.set(0, -hh / 2, 0);
+        sawPlane = new THREE.Mesh(
+          new THREE.BoxGeometry(fullW + 0.5, 0.08, fullD + 0.5),
+          new THREE.MeshBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.7 })
+        );
+      }
 
-      // 右半塊：-X 面為新切面
-      const rightMats = [woodMat, glowYellowMat, woodMat, woodMat, woodMat, woodMat];
-      const rightBlock = new THREE.Mesh(new THREE.BoxGeometry(halfW, blockH, blockD), rightMats);
-      rightBlock.position.set(halfW / 2, 0, 0);
-
-      // 紅色電鋸虛線框
-      const sawPlane = new THREE.Mesh(
-        new THREE.BoxGeometry(0.08, blockH + 0.5, blockD + 0.5),
-        new THREE.MeshBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.65 })
-      );
-
-      rootGroup.add(leftBlock, rightBlock, sawPlane);
+      rootGroup.add(block1, block2, sawPlane);
 
       animCallback = () => {
-        if (sawed && gap < 1.35) {
+        if (sawed && gap < 1.25) {
           gap += 0.06;
-          leftBlock.position.x = -halfW / 2 - gap;
-          rightBlock.position.x = halfW / 2 + gap;
+          if (cutInfo.axis === "x") {
+            block1.position.x = -fullW / 4 - gap;
+            block2.position.x = fullW / 4 + gap;
+          } else {
+            block1.position.y = fullH / 4 + gap * 0.85;
+            block2.position.y = -fullH / 4 - gap * 0.85;
+          }
         }
       };
 
       document.getElementById("viewport-actions").innerHTML = `
-        <button class="btn ${cutKey === "A" ? "btn-primary" : "btn-outline"}" onclick="setupLevel5A('A')">切法甲（切面 8×3）</button>
-        <button class="btn ${cutKey === "B" ? "btn-primary" : "btn-outline"}" onclick="setupLevel5A('B')">切法乙（切面 10×3）</button>
+        <button class="btn ${cutKey === "A" ? "btn-primary" : "btn-outline"}" onclick="setupLevel5A('A')">切法甲（新切面 8×3）</button>
+        <button class="btn ${cutKey === "B" ? "btn-primary" : "btn-outline"}" onclick="setupLevel5A('B')">切法乙（新切面 10×8）</button>
       `;
 
-      setMascotDialogue(`木工師傅要用<strong>「${cutInfo.name}」</strong>把 10×8×3 cm 木塊鋸成兩半！先預測看看：鋸開後<strong>表面積總和</strong>會怎麼變化？`);
+      setMascotDialogue(`課本第 102 頁任務：妙妙要用<strong>「${cutInfo.name}」</strong>把 10×8×3 cm 木塊鋸成兩半！先預測看看：鋸開後<strong>表面積總和</strong>會怎麼變化？`);
 
       function renderTask5A() {
         const task = document.getElementById("task-container");
         if (!predicted) {
           task.innerHTML = `
             <div class="task-title"><span>🪚 步驟 1：先預測面積變化</span><span>${cutInfo.name}</span></div>
-            <div class="task-desc">將這塊 10×8×3 cm 的木塊沿紅線鋸成兩塊後，兩塊的表面積總和會比原本：</div>
+            <div class="task-desc">把 10×8×3 cm 的木塊沿紅線鋸成兩塊相同的長方體後，兩塊的表面積總和會比原本：</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-primary" style="flex:1;" onclick="handlePredict5A('inc')">📈 變大（增加）</button>
               <button class="btn btn-outline" style="flex:1;" onclick="handlePredict5A('same')">➖ 不變</button>
@@ -2386,13 +2457,13 @@
         } else if (!sawed) {
           task.innerHTML = `
             <div class="task-title"><span>⚡ 步驟 2：啟動電鋸實測</span><span>${cutInfo.name}</span></div>
-            <div class="task-desc">預測正確！現在按下「啟動電鋸」，觀察切開的地方多了幾個面！</div>
+            <div class="task-desc">預測正確！現在按下「啟動電鋸」，觀察切開的地方多出幾個發光面！</div>
             <button class="btn btn-accent" style="height:54px;font-size:17px;" onclick="triggerSaw5A()">🪚 啟動電鋸切開木塊！</button>
           `;
         } else {
           task.innerHTML = `
             <div class="task-title"><span>✨ 步驟 3：計算增加的表面積</span><span>新切面：${cutInfo.cutW}×${cutInfo.cutH} cm</span></div>
-            <div class="task-desc">看見發光的亮黃色面了嗎？切一刀多出<strong> 2 個</strong> ${cutInfo.cutW}×${cutInfo.cutH} cm 的新切面，總表面積<strong>增加了多少 cm²</strong>？</div>
+            <div class="task-desc">鋸開後多出<strong> 2 個</strong>長 ${cutInfo.cutW} cm、寬 ${cutInfo.cutH} cm 的亮黃色長方形面，總表面積<strong>增加了多少 cm²</strong>？</div>
             ${buildNumpadHTML("cm²", "確認增加面積")}
           `;
         }
@@ -2404,12 +2475,12 @@
         if (choice === "inc") {
           AudioEngine.play("correct");
           predicted = true;
-          setMascotDialogue("預測得真準！切開的地方會露出原本藏在裡面的木頭，所以總表面積會<strong>變大</strong>！快啟動電鋸吧！", "success");
+          setMascotDialogue("預測正確！從中間鋸一刀會多出 2 個新的切面，所以總表面積會<strong>變大</strong>！快啟動電鋸吧！", "success");
           renderTask5A();
         } else {
           state.combo = 0;
           AudioEngine.play("wrong");
-          setMascotDialogue("⚠️ 想想看：原本黏在裡面的地方被鋸開了，會多出新的表面可以塗油漆喔！再選一次！", "error");
+          setMascotDialogue("⚠️ 想想看：原本黏在裡面的地方被鋸開了，會多出 2 個新的表面喔！再選一次！", "error");
         }
       };
 
@@ -2434,13 +2505,13 @@
           logAttempt({ phase: "g-5", item: `g5A_cut_${cutKey}`, topic: "目標2_切割與拼合變化", choice: val, correct: true, ms: elapsed, miscon: "none" });
           if (cutKey === "A") {
             AudioEngine.play("correct");
-            triggerPopFX("✅ 切法甲完成！");
-            setMascotDialogue(`太棒了！${cutInfo.cutW}×${cutInfo.cutH}×2 = ${cutInfo.addedArea} cm²！接著試試看「切法乙」會增加多少！`, "success");
+            triggerPopFX("✅ 切法甲增加 48 cm²！");
+            setMascotDialogue("答對了！切法甲多 2 個 8×3 的面（48 cm²）！接著試試看「切法乙」會增加多少，比較哪一種增加比較多！", "success");
             setTimeout(() => setupLevel5A("B"), 1000);
           } else {
             AudioEngine.play("correct");
-            triggerPopFX("🎉 電鋸切割大師！");
-            setMascotDialogue("切割任務全破！現在進入最終挑戰：<strong>磁力積木拼合與 X 光透視鏡</strong>！", "success");
+            triggerPopFX("🎉 切法乙增加 160 cm²！");
+            setMascotDialogue("太厲害了！切法乙增加 160 cm² > 切法甲 48 cm²！現在進入課本第 103 頁：<strong>品睿與奇奇的積木拼合</strong>！", "success");
             setTimeout(() => setupLevel5B(1), 1000);
           }
         } else {
@@ -2450,7 +2521,7 @@
           logAttempt({ phase: "g-5", item: `g5A_cut_${cutKey}`, topic: "目標2_切割與拼合變化", choice: val, correct: false, ms: elapsed, miscon });
           setMascotDialogue(
             val === cutInfo.singleArea
-              ? `⚠️ 你只算了「1 個」亮黃新切面（${cutInfo.singleArea} cm²）！左右兩塊各有 1 個切面，記得要「× 2」喔！`
+              ? `⚠️ 你只算了「1 個」亮黃新切面（${cutInfo.singleArea} cm²）！兩塊各有 1 個切面，記得要「× 2」喔！`
               : `💡 每個亮黃新切面是 ${cutInfo.cutW} × ${cutInfo.cutH} = ${cutInfo.singleArea} cm²，共有 2 個新切面！`,
             "error"
           );
@@ -2459,7 +2530,7 @@
     }
 
     /* -----------------------------------------------------------------------
-     * 第 5B 關：積木拼合（貼合面閃爍半透明紅色 + X 光透視鏡數算遮住的面數）
+     * 第 5B 關：積木拼合（課本 p.103 品睿 2 塊 4×2×1 cm & 奇奇 6 個邊長 2 cm 正方體）
      * ----------------------------------------------------------------------- */
     function setupLevel5B(subTask) {
       state.currentPhase = "g-5";
@@ -2476,9 +2547,8 @@
       const blocks = [];
 
       if (subTask === 1) {
-        // 2 塊 4×2×1 cm 長方體拼合（沿 2×1 面貼合）
         const bw = 2.6, bh = 0.85, bd = 1.5;
-        const tex = createFaceTexture({ bg: "#3B82F6", border: "#1E3A8A", title: "4×2×1 cm", sub: "積木" });
+        const tex = createFaceTexture({ bg: "#3B82F6", border: "#1E3A8A", title: "4×2×1 cm", sub: "品睿的積木" });
         for (let i = 0; i < 2; i++) {
           const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, opacity: 1 });
           outerMats.push(mat);
@@ -2487,7 +2557,6 @@
           blocks.push(m);
           rootGroup.add(m);
         }
-        // 中央貼合面（半透明閃爍紅）
         const seamMat = new THREE.MeshBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
         const seam = new THREE.Mesh(new THREE.PlaneGeometry(bd * 0.96, bh * 0.96), seamMat);
         seam.rotation.y = Math.PI / 2;
@@ -2505,9 +2574,8 @@
           }
         };
       } else {
-        // 6 塊邊長 2 cm 正方體排成一排拼合
         const s = 1.15;
-        const tex = createFaceTexture({ bg: "#10B981", border: "#065F46", title: "2 cm", sub: "正方體" });
+        const tex = createFaceTexture({ bg: "#10B981", border: "#065F46", title: "2 cm", sub: "奇奇積木" });
         for (let i = 0; i < 6; i++) {
           const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, opacity: 1 });
           outerMats.push(mat);
@@ -2546,8 +2614,8 @@
       `;
 
       setMascotDialogue(subTask === 1
-        ? "這裡有 <strong>2 塊 4×2×1 cm 長方體</strong>！先按「磁力拼合積木」，再用<strong>「X 光透視鏡」</strong>透視內部被遮住的面！"
-        : "最後一關！把 <strong>6 塊邊長 2 cm 正方體</strong>排成一排拼起來，打開 <strong>X 光透視鏡</strong>數一數總共遮住了幾個面！");
+        ? "課本第 103 頁品睿的<strong> 2 塊 4×2×1 cm 長方體積木</strong>！先按「磁力拼合積木」，再用<strong>「X 光透視鏡」</strong>觀察被遮住的 2×1 cm 貼合面！"
+        : "最後一關！課本第 103 頁奇奇把 <strong>6 塊邊長 2 cm 正方體</strong>排成一排，打開 <strong>X 光透視鏡</strong>數一數總共減少了多少平方公分！");
 
       window.triggerCombine5B = () => {
         if (combined) return;
@@ -2570,7 +2638,7 @@
         document.getElementById("btn-xray-5b").textContent = xrayOn ? "👁️ 關閉 X 光透視鏡" : "🔍 開啟 X 光透視鏡";
         if (xrayOn) {
           setMascotDialogue(subTask === 1
-            ? "X 光啟動！看清楚了嗎？中間 1 處接縫遮住了左右<strong>「2 個」</strong> 2×1 cm 的面，總表面積減少了多少 cm²？"
+            ? "X 光啟動！中間 1 處接縫遮住了左右<strong>「2 個」</strong> 2×1 cm 的面，總表面積減少了多少 cm²？"
             : "X 光啟動！6 塊積木排成一排共有 <strong>5 處接縫</strong>，每處遮住 2 個面（共 10 個面），總表面積減少了多少 cm²？", "success");
         }
       };
@@ -2584,9 +2652,9 @@
           `;
         } else {
           task.innerHTML = `
-            <div class="task-title"><span>🔍 計算減少的表面積</span><span>${subTask === 1 ? "2 塊 4×2×1 cm 拼合" : "6 塊邊長 2 cm 正方體拼合"}</span></div>
+            <div class="task-title"><span>🔍 計算減少的表面積</span><span>${subTask === 1 ? "品睿：2 塊 4×2×1 cm 拼合" : "奇奇：6 塊邊長 2 cm 正方體拼合"}</span></div>
             <div class="task-desc">${subTask === 1
-              ? "貼合處遮住了 <strong>2 個</strong> 2×1 cm 的面，拼合後總表面積<strong>減少了多少 cm²</strong>？"
+              ? "接排處有 <strong>2 個</strong> 2×1 cm 的面貼合在一起，拼合後總表面積<strong>減少了多少 cm²</strong>？"
               : "5 處接縫共遮住了 <strong>10 個</strong> 2×2 cm 的正方形面，總表面積<strong>減少了多少 cm²</strong>？"}</div>
             ${buildNumpadHTML("cm²", "完成最終挑戰")}
           `;
@@ -2609,7 +2677,7 @@
           if (subTask === 1) {
             AudioEngine.play("correct");
             triggerPopFX("✨ 減少 4 cm²！答對了！");
-            setMascotDialogue("太厲害了！2 × 1 × 2 = 4 cm²！現在挑戰最後 6 塊正方體拼合！", "success");
+            setMascotDialogue("太厲害了！2 × 1 × 2 = 4 cm²（甲排法減少最少，所以表面積最大）！現在挑戰奇奇的 6 塊正方體拼合！", "success");
             setTimeout(() => setupLevel5B(2), 1000);
           } else {
             setMascotDialogue("恭喜你成為「奇幻幾何包裝大師」！所有 5 大關卡全部通關！現在來完成最後 10 題出師後測吧！", "success");
@@ -2625,7 +2693,7 @@
               ? "⚠️ 每一處貼合會同時遮住兩塊積木各 1 個面（共 2 個面），記得要「× 2」喔！"
               : subTask === 1
                 ? "💡 貼合面是 2 × 1 = 2 cm²，遮住 2 個面，所以減少 2 × 2 = 4 cm²！"
-                : "💡 每個正方形面 2 × 2 = 4 cm²，5 處接縫共遮住 10 個面，4 × 10 = ？",
+                : "💡 每處接縫減少 2×2×2 = 8 cm²，5 處接縫共減少 8 × 5 = ？",
             "error"
           );
         }
@@ -2672,10 +2740,10 @@
       if (state.hintsLeft === 0) document.getElementById("btn-hint").disabled = true;
 
       const hintMap = {
-        "g-1": "💡 提示：長方體展開圖中，<strong>上下面 (8×6)</strong>、<strong>前後面 (8×4)</strong>、<strong>左右面 (6×4)</strong> 各是一組相對面，請用 3 種不同顏色分別塗這 3 組！",
-        "g-2": "💡 提示：長方形面積 = 長 × 寬。三種面的面積分別是 6×4=<strong>24</strong>、6×3=<strong>18</strong>、4×3=<strong>12</strong>，總和再 × 2！",
-        "g-3": "💡 提示：用滑鼠或手指把方塊轉到背面，就能看到黃色標籤上的隱藏邊長（第 1 題高為 5 cm；第 2 題正方體邊長為 6 cm）！",
-        "g-4": "💡 提示：無蓋容器只有 <strong>5 個面</strong>！底面只要算 1 次，加上前後左右 4 個側面即可。",
+        "g-1": "💡 提示：長方體展開圖中，<strong>上下面 (6×5)</strong>、<strong>前後面 (6×3)</strong>、<strong>左右面 (5×3)</strong> 各是一組相對面，請用 3 種不同顏色分別塗這 3 組！",
+        "g-2": "💡 提示：長方形面積 = 長 × 寬。三種面的面積分別是 6×4=<strong>24</strong>、4×3=<strong>12</strong>、6×3=<strong>18</strong>，總和再 × 2！",
+        "g-3": "💡 提示：第 1 題上、下 2 個正方形 6×6×2 = 72，側面 4 個長方形 6×10×4 = 240；第 2 題已知 1 個面 100 cm²，正方體有 6 個面！",
+        "g-4": "💡 提示：第 1 題無蓋水族箱只有 <strong>5 個面</strong>；第 2 題餅乾盒上、下面不貼，只算側面 <strong>4 個長方形</strong>（10×12×4）！",
         "g-5": "💡 提示：切一刀多出 <strong>2 個</strong>新切面；拼合 1 處接縫會遮住 <strong>2 個</strong>貼合面（打開 X 光透視鏡就能看清楚紅色接縫）！"
       };
       setMascotDialogue(hintMap[state.currentPhase] || "💡 仔細觀察 3D 圖形的長、寬、高喔！");
@@ -2730,18 +2798,16 @@
       document.getElementById("end-game-score").textContent = `${state.score} 分`;
       document.getElementById("end-gain").textContent = `${diff >= 0 ? "+" : ""}${diff} 分`;
 
-      // 個人化學習建議
       let advice = `總遊玩時間 ${totalTimeSec} 秒，共使用 ${state.hintsUsed} 次提示。`;
       if (state.postScore >= 90) {
-        advice += " 🌟 表現超級優異！你已經完全掌握正方體與長方體表面積，以及切割、拼合與無蓋應用的核心概念！";
+        advice += " 🌟 表現超級優異！你已經完全掌握正方體與長方體表面積，以及切割、拼合與缺面應用的核心概念！";
       } else if (diff > 0) {
-        advice += " 📈 進步非常明顯！建議檢視下方錯題回顧本，特別留意「切割／拼合要乘以 2」與「無蓋只有 5 個面」的細節。";
+        advice += " 📈 進步非常明顯！建議檢視下方錯題回顧本，特別留意「切割／拼合要乘以 2」與「缺面容器的面數」細節。";
       } else {
         advice += " 💪 繼續加油！計算表面積時，記得先分辨「表面積（外皮總和）」與「體積（長×寬×高）」的不同，並多利用展開圖檢查面數喔！";
       }
       document.getElementById("end-advice").textContent = advice;
 
-      // 渲染錯題回顧本
       const reviewEl = document.getElementById("wrong-review-list");
       if (state.wrongBook.length === 0) {
         reviewEl.innerHTML = `<div style="padding:16px;text-align:center;font-weight:800;color:var(--success);">🎉 太厲害了！全程零錯題，完全沒有任何迷思概念！</div>`;
@@ -2756,7 +2822,6 @@
         `).join("");
       }
 
-      // 自動傳送至 Google Apps Script
       postToGoogleAppsScript();
     }
 
@@ -2794,7 +2859,7 @@
     async function postToGoogleAppsScript() {
       const statusEl = document.getElementById("gas-sync-status");
       if (!GAME_CONFIG.GAS_URL || GAME_CONFIG.GAS_URL.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
-        statusEl.textContent = "https://script.google.com/macros/s/AKfycbx-Tsm_Qw4kAolmMlXD1CnhM6B9cXVIv1EhohjAabX7a9j6aKGxjgu1zAbwk1hfDEQN/exec";
+        statusEl.textContent = "ℹ️ 尚未設定 Google Apps Script 網址（目前可直接使用下方按鈕下載 CSV 檔案）。";
         return;
       }
       statusEl.textContent = "⏳ 正在傳送成績至老師的 Google 試算表...";
@@ -2815,7 +2880,6 @@
       }
     }
 
-    // 下載「一列一位學生、一欄一個變數」統計分析用 CSV
     function downloadStudentSummaryCSV() {
       const p = buildStudentPayload();
       const headers = [
@@ -2837,7 +2901,6 @@
       triggerCSVDownload(`表面積學習成效_座號${state.seat}.csv`, [headers, row]);
     }
 
-    // 下載「逐題作答明細（seat, phase, item, topic, choice, correct, ms, miscon）」CSV
     function downloadDetailedLogsCSV() {
       const headers = ["seat", "phase", "item", "topic", "choice", "correct", "ms", "miscon"];
       const rows = state.itemLogs.map(r => [
