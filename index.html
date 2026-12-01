@@ -1047,7 +1047,7 @@
      *************************************************************************/
     const GAME_CONFIG = {
       // 請將下方網址替換為您部署完成的 Google Apps Script Web App 網址
-      GAS_URL: "https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec",
+      GAS_URL: "https://script.google.com/macros/s/AKfycbx-Tsm_Qw4kAolmMlXD1CnhM6B9cXVIv1EhohjAabX7a9j6aKGxjgu1zAbwk1hfDEQN/exec",
       MAX_HINTS: 3
     };
 
@@ -2794,7 +2794,7 @@
     async function postToGoogleAppsScript() {
       const statusEl = document.getElementById("gas-sync-status");
       if (!GAME_CONFIG.GAS_URL || GAME_CONFIG.GAS_URL.includes("YOUR_DEPLOYED_SCRIPT_ID")) {
-        statusEl.textContent = "ℹ️ 尚未設定 Google Apps Script 網址（目前可直接使用下方按鈕下載 CSV 檔案）。";
+        statusEl.textContent = "https://script.google.com/macros/s/AKfycbx-Tsm_Qw4kAolmMlXD1CnhM6B9cXVIv1EhohjAabX7a9j6aKGxjgu1zAbwk1hfDEQN/exec";
         return;
       }
       statusEl.textContent = "⏳ 正在傳送成績至老師的 Google 試算表...";
